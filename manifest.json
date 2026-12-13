@@ -1,0 +1,17 @@
+{
+  "name": "QR Studio",
+  "short_name": "QR Studio",
+  "description": "Open-source QR generator with optional scan tracking",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#07080f",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "./assets/icons/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -2,276 +2,128 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QR Studio — by Vedang Soni</title>
-<meta name="description" content="Free QR code generator with tracking. 12 types: URL, WiFi, UPI, Contact, WhatsApp and more. Scan analytics via Google Sheets + Cloudflare Worker.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>QR Studio — Open-source QR generator with analytics</title>
+<meta name="description" content="Free, self-hostable QR code studio. 12 types, logos, bulk generate, camera scanner, and optional scan tracking via Cloudflare Worker + Google Sheets.">
 <meta name="author" content="Vedang Soni">
+<meta name="theme-color" content="#4f46e5">
 <meta name="robots" content="index,follow">
+<link rel="canonical" href="./">
+<meta property="og:title" content="QR Studio">
+<meta property="og:description" content="Professional open-source QR generator you can host on your own domain.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="./assets/icons/logo.svg">
+<link rel="icon" href="./assets/icons/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./assets/icons/logo.svg">
+<link rel="manifest" href="./manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./assets/css/app.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"></script>
-
- <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-7Y5V4PQDYM"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-7Y5V4PQDYM');
-</script>
- <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-LVXQ6ZE2C9"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-LVXQ6ZE2C9');
-</script>
-
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#08090f;--s1:#0f1018;--s2:#15161f;--s3:#1c1d28;
-  --bd:#24253a;--bd2:#2e3050;
-  --ink:#e2e4f5;--ink2:#7880b0;--ink3:#42486a;
-  --blue:#5b7dff;--blue2:#7b97ff;--cyan:#22d4e0;
-  --green:#1fd98e;--amber:#f5a623;--red:#f05c5c;--purple:#a97bff;
-  --r:9px;--rl:13px;
-}
-body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;min-height:100vh}
-/* LAYOUT */
-.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
-/* SIDEBAR */
-.rail{background:var(--s1);border-right:1px solid var(--bd);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
-.brand{padding:18px 16px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:10px}
-.brand-ico{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
-.brand-name{font-size:15px;font-weight:700;background:linear-gradient(90deg,var(--blue2),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.brand-ver{font-size:10px;color:var(--ink3);font-family:'DM Mono',monospace}
-.nav-sec{padding:8px 8px 2px}
-.nav-lbl{font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.09em;padding:0 6px;margin-bottom:3px}
-.nb{display:flex;align-items:center;gap:9px;padding:8px 9px;border-radius:7px;border:none;background:none;color:var(--ink2);font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;width:100%;text-align:left;transition:.14s;margin-bottom:1px}
-.nb:hover{background:var(--s3);color:var(--ink)}
-.nb.on{background:rgba(91,125,255,.15);color:var(--blue2)}
-.nb .ico{width:18px;text-align:center;font-size:14px;flex-shrink:0}
-.nb .pill{margin-left:auto;background:var(--blue);color:#fff;font-size:10px;padding:1px 6px;border-radius:100px;font-weight:600}
-.nb .new{margin-left:auto;background:var(--green);color:#000;font-size:9px;padding:1px 5px;border-radius:100px;font-weight:700}
-.rail-ft{padding:10px;border-top:1px solid var(--bd);margin-top:auto}
-.conn{border-radius:7px;padding:8px 11px;font-size:12px;font-weight:500;cursor:pointer;border:none;width:100%;text-align:left;font-family:'DM Sans',sans-serif;transition:.14s}
-.conn.warn{background:rgba(245,166,35,.1);color:var(--amber);border:1px solid rgba(245,166,35,.2)}
-.conn.ok{background:rgba(31,217,142,.08);color:var(--green);border:1px solid rgba(31,217,142,.2)}
-.copy-foot{padding:8px 10px;font-size:10px;color:var(--ink3);text-align:center;line-height:1.5}
-/* MAIN */
-.main{display:flex;flex-direction:column;min-width:0}
-.topbar{padding:14px 26px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;background:var(--s1);position:sticky;top:0;z-index:10}
-.tp-title{font-size:15px;font-weight:600}
-.tp-sub{font-size:11px;color:var(--ink3);margin-top:1px}
-.body{padding:26px;flex:1}
-/* CARDS */
-.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rl);padding:20px;margin-bottom:14px}
-.ch{font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;display:flex;align-items:center;gap:7px}
-.ch::after{content:'';flex:1;height:1px;background:var(--bd)}
-/* FORM */
-.fl{display:flex;flex-direction:column;gap:13px}
-.fg{display:flex;flex-direction:column;gap:4px}
-.fg.row{flex-direction:row;gap:11px}.fg.row>*{flex:1}
-label{font-size:11px;font-weight:600;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
-input,select,textarea{width:100%;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);color:var(--ink);padding:9px 11px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:.14s;resize:vertical}
-input:focus,select:focus,textarea:focus{border-color:var(--blue);background:var(--s3)}
-input::placeholder,textarea::placeholder{color:var(--ink3)}
-select option{background:var(--s2)}
-.hint{font-size:11px;color:var(--ink3)}
-/* QR TYPE GRID */
-.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px;margin-bottom:18px}
-.tb{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:11px 5px 9px;cursor:pointer;text-align:center;transition:.14s;display:flex;flex-direction:column;align-items:center;gap:4px}
-.tb:hover{border-color:var(--bd2);background:var(--s3)}
-.tb.on{border-color:var(--blue);background:rgba(91,125,255,.12)}
-.tb .ti{font-size:20px;line-height:1}
-.tb .tn{font-size:11px;font-weight:500;color:var(--ink2)}
-.tb.on .tn{color:var(--blue2)}
-/* BUTTONS */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-size:13px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;border:none;transition:.14s;white-space:nowrap;text-decoration:none}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.btn-blue{background:var(--blue);color:#fff}
-.btn-blue:hover:not(:disabled){background:#7091ff}
-.btn-ghost{background:transparent;color:var(--ink2);border:1px solid var(--bd)}
-.btn-ghost:hover{border-color:var(--bd2);color:var(--ink)}
-.btn-green{background:rgba(31,217,142,.12);color:var(--green);border:1px solid rgba(31,217,142,.25)}
-.btn-cyan{background:rgba(34,212,224,.1);color:var(--cyan);border:1px solid rgba(34,212,224,.2)}
-.btn-red{background:rgba(240,92,92,.1);color:var(--red);border:1px solid rgba(240,92,92,.25)}
-.btn-sm{padding:5px 11px;font-size:12px}
-.btn-xs{padding:3px 8px;font-size:11px}
-.btn-full{width:100%;padding:11px}
-/* BADGES */
-.bdg{display:inline-block;padding:2px 7px;border-radius:100px;font-size:11px;font-weight:600}
-.bb{background:rgba(91,125,255,.15);color:var(--blue2)}
-.bg{background:rgba(31,217,142,.12);color:var(--green)}
-.ba{background:rgba(245,166,35,.12);color:var(--amber)}
-.bp{background:rgba(169,123,255,.12);color:var(--purple)}
-.br{background:rgba(240,92,92,.12);color:var(--red)}
-/* QR RESULT */
-#qr-out{display:none}
-.qr-wrap{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
-#qr-box{background:#fff;padding:12px;border-radius:10px;display:inline-block;flex-shrink:0;position:relative}
-.qr-meta{flex:1;min-width:200px}
-.mono-box{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:9px 11px;font-family:'DM Mono',monospace;font-size:12px;color:var(--cyan);word-break:break-all;display:flex;align-items:flex-start;gap:7px;margin-bottom:9px}
-.mono-box .u{flex:1}
-.cbtn{background:none;border:none;cursor:pointer;color:var(--ink3);font-size:14px;padding:1px 3px;border-radius:4px;transition:.13s;flex-shrink:0}
-.cbtn:hover{color:var(--blue2)}
-.saved-note{font-size:12px;color:var(--green);min-height:16px;margin-top:5px}
-/* LOGO OVERLAY */
-.logo-drop{border:2px dashed var(--bd2);border-radius:var(--r);padding:14px;text-align:center;cursor:pointer;transition:.14s}
-.logo-drop:hover{border-color:var(--blue)}
-.logo-drop.has{border-style:solid;border-color:rgba(31,217,142,.4);background:rgba(31,217,142,.04)}
-.logo-prev{width:52px;height:52px;object-fit:contain;border-radius:5px;margin-bottom:4px}
-.lpos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:7px}
-.lp{background:var(--s2);border:1px solid var(--bd);border-radius:5px;padding:5px 3px;font-size:11px;color:var(--ink3);cursor:pointer;transition:.12s;font-family:'DM Sans',sans-serif;text-align:center}
-.lp:hover{border-color:var(--bd2);color:var(--ink)}
-.lp.on{background:rgba(91,125,255,.15);border-color:var(--blue);color:var(--blue2)}
-/* STYLE GRID */
-.sgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.cpair{display:flex;flex-direction:column;gap:4px}
-.ciwrap{display:flex;align-items:center;gap:7px;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:5px 9px}
-.ciwrap input[type=color]{width:22px;height:22px;border:none;background:none;cursor:pointer;border-radius:3px;padding:0}
-.ciwrap input[type=text]{background:none;border:none;padding:0;font-family:'DM Mono',monospace;font-size:12px;color:var(--ink);width:76px;outline:none}
-.ecc-row{display:flex;gap:3px}
-.eb{flex:1;background:var(--s2);border:1px solid var(--bd);border-radius:5px;padding:5px 3px;font-size:11px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:center;transition:.13s;font-family:'DM Sans',sans-serif}
-.eb:hover{border-color:var(--bd2);color:var(--ink)}
-.eb.on{background:rgba(91,125,255,.15);border-color:var(--blue);color:var(--blue2)}
-/* HISTORY LIST */
-.hi{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rl);padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:12px}
-.hi-thumb{width:50px;height:50px;background:#fff;border-radius:7px;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center}
-.hi-thumb img{width:100%;height:100%}
-.hi-info{flex:1;min-width:0}
-.hi-lbl{font-size:13px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hi-type{font-size:11px;color:var(--ink3);margin-bottom:3px}
-.hi-val{font-size:11px;font-family:'DM Mono',monospace;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hi-acts{display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap}
-/* SETUP STEPS */
-.step{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rl);padding:16px;margin-bottom:10px}
-.step-h{display:flex;align-items:center;gap:11px;margin-bottom:9px}
-.step-n{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.step-t{font-size:14px;font-weight:600}
-.step p{font-size:13px;color:var(--ink2);line-height:1.6;margin-bottom:5px}
-.step p:last-child{margin-bottom:0}
-kbd{background:var(--s3);border:1px solid var(--bd2);border-radius:4px;padding:1px 6px;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink)}
-code{background:var(--s2);border:1px solid var(--bd);border-radius:4px;padding:1px 5px;font-family:'DM Mono',monospace;font-size:11px;color:var(--cyan)}
-.codeblock{background:var(--bg);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;font-family:'DM Mono',monospace;font-size:12px;color:var(--cyan);white-space:pre-wrap;margin:7px 0;line-height:1.6;word-break:break-all}
-/* MODAL */
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:200;padding:14px;opacity:0;pointer-events:none;transition:.18s}
-.ov.on{opacity:1;pointer-events:all}
-.modal{background:var(--s1);border:1px solid var(--bd2);border-radius:var(--rl);padding:24px;width:100%;max-width:560px;max-height:88vh;overflow-y:auto;transform:translateY(8px);transition:.18s}
-.ov.on .modal{transform:none}
-.modal-h{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
-.modal-t{font-size:16px;font-weight:600}
-.xbtn{background:none;border:none;color:var(--ink3);cursor:pointer;font-size:20px;line-height:1;border-radius:4px;padding:0 3px;transition:.13s}
-.xbtn:hover{color:var(--ink)}
-/* STATS */
-.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
-.sc{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px}
-.sc-n{font-size:24px;font-weight:700}
-.sc-l{font-size:10px;color:var(--ink3);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{text-align:left;padding:7px 9px;color:var(--ink3);font-weight:600;text-transform:uppercase;font-size:10px;letter-spacing:.06em;border-bottom:1px solid var(--bd)}
-td{padding:8px 9px;border-bottom:1px solid rgba(36,37,58,.5);vertical-align:middle}
-tr:last-child td{border-bottom:none}
-tr:hover td{background:rgba(255,255,255,.015)}
-/* PAGES - important */
-.page{display:none}
-.page.active{display:block}
-/* BULK */
-#bulk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px}
-/* MISC */
-.empty{text-align:center;padding:36px;color:var(--ink3);font-size:13px}
-.loading{text-align:center;padding:26px;color:var(--ink3);font-size:13px}
-.tag{display:inline-flex;align-items:center;gap:3px;background:var(--s3);border:1px solid var(--bd);border-radius:5px;padding:2px 7px;font-size:11px;color:var(--ink2)}
-a{color:var(--blue2);text-decoration:none}
-a:hover{text-decoration:underline}
-.divider{height:1px;background:var(--bd);margin:13px 0}
-.warn-box{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.2);border-radius:var(--r);padding:11px 14px;font-size:13px;color:var(--amber);margin-bottom:14px;display:none}
-/* CODE DISPLAY */
-.code-display-wrap{position:relative}
-.code-pre{background:var(--bg);border:1px solid var(--bd);border-radius:var(--rl);padding:18px;font-family:'DM Mono',monospace;font-size:12px;color:var(--cyan);overflow-x:auto;white-space:pre;line-height:1.65;max-height:580px;overflow-y:auto}
-.code-copy-btn{position:absolute;top:9px;right:9px}
-/* TOAST */
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--s3);border:1px solid var(--bd2);border-radius:9px;padding:9px 18px;font-size:13px;color:var(--ink);opacity:0;transition:.22s;pointer-events:none;z-index:999;white-space:nowrap}
-#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-#toast.ok{border-color:rgba(31,217,142,.4);color:var(--green)}
-#toast.err{border-color:rgba(240,92,92,.4);color:var(--red)}
-/* RESPONSIVE */
-@media(max-width:680px){
-  .app{grid-template-columns:1fr}
-  .rail{display:none}
-  .body{padding:16px}
-  .sgrid{grid-template-columns:1fr 1fr}
-  .tgrid{grid-template-columns:repeat(4,1fr)}
-}
-</style>
 </head>
 <body>
+<div class="backdrop" id="backdrop" onclick="toggleRail(false)"></div>
 <div class="app">
 
-<!-- ═══ SIDEBAR ═══ -->
-<aside class="rail">
+<aside class="rail" id="rail">
   <div class="brand">
-    <div class="brand-ico">◈</div>
+    <div class="brand-ico"><img src="./assets/icons/logo.svg" alt=""></div>
     <div>
       <div class="brand-name">QR Studio</div>
-      <div class="brand-ver">v2.1 · Vedang Soni</div>
+      <div class="brand-ver">v3.0 · Open source</div>
     </div>
   </div>
 
   <div class="nav-sec">
-    <div class="nav-lbl">Generate</div>
-    <button class="nb on" onclick="go('create',this)"><span class="ico">✦</span> Create QR</button>
-    <button class="nb" onclick="go('history',this)"><span class="ico">◷</span> History</button>
+    <div class="nav-lbl">Studio</div>
+    <button class="nb" data-nav="home" onclick="go('home',this)"><span class="ico">⌂</span> Home</button>
+    <button class="nb" data-nav="create" onclick="go('create',this)"><span class="ico">✦</span> Create</button>
+    <button class="nb" data-nav="history" onclick="go('history',this)"><span class="ico">◷</span> History</button>
   </div>
   <div class="nav-sec">
     <div class="nav-lbl">Tracking</div>
-    <button class="nb" onclick="go('tracked',this)"><span class="ico">⬡</span> Tracked QRs <span class="pill" id="tc">0</span></button>
-    <button class="nb" onclick="go('setup',this)"><span class="ico">⚙</span> Setup</button>
+    <button class="nb" data-nav="tracked" onclick="go('tracked',this)"><span class="ico">⬡</span> Tracked QRs <span class="pill" id="tc">0</span></button>
+    <button class="nb" data-nav="setup" onclick="go('setup',this)"><span class="ico">⚙</span> Setup</button>
   </div>
   <div class="nav-sec">
     <div class="nav-lbl">Tools</div>
-    <button class="nb" onclick="go('bulk',this)"><span class="ico">⊞</span> Bulk Generate <span class="new">NEW</span></button>
-    <button class="nb" onclick="go('scanner',this)"><span class="ico">◉</span> QR Scanner</button>
+    <button class="nb" data-nav="bulk" onclick="go('bulk',this)"><span class="ico">⊞</span> Bulk generate</button>
+    <button class="nb" data-nav="scanner" onclick="go('scanner',this)"><span class="ico">◉</span> Scanner</button>
   </div>
   <div class="nav-sec">
-    <div class="nav-lbl">Resources</div>
-    <button class="nb" onclick="go('guide',this)"><span class="ico">📖</span> User Guide</button>
-    <button class="nb" onclick="go('codepage',this)"><span class="ico">⌨</span> Code.gs</button>
-    <button class="nb" onclick="go('workerpage',this)"><span class="ico">☁</span> worker.js</button>
+    <div class="nav-lbl">Docs</div>
+    <button class="nb" data-nav="guide" onclick="go('guide',this)"><span class="ico">📖</span> User guide</button>
+    <button class="nb" data-nav="host" onclick="go('host',this)"><span class="ico">☁</span> Self-host</button>
+    <button class="nb" data-nav="codepage" onclick="go('codepage',this)"><span class="ico">⌨</span> Apps Script</button>
+    <button class="nb" data-nav="workerpage" onclick="go('workerpage',this)"><span class="ico">⚡</span> Worker</button>
   </div>
 
   <div class="rail-ft">
-    <button class="conn warn" id="conn-btn" onclick="go('setup',document.querySelectorAll('.nb')[3])">⚠ Worker not connected</button>
+    <button class="conn warn" id="conn-btn" onclick="go('setup')">Worker not connected</button>
+    <div class="theme-row">
+      <button class="theme-btn" data-theme="dark" onclick="setTheme('dark')">Dark</button>
+      <button class="theme-btn" data-theme="light" onclick="setTheme('light')">Light</button>
+    </div>
+    <div class="copy-foot">MIT License · Vedang Soni<br>Host it on your domain.</div>
   </div>
-  <div class="copy-foot">© 2025 <strong style="color:var(--ink2)">Vedang Soni</strong><br>QR Studio · All rights reserved</div>
 </aside>
 
-<!-- ═══ MAIN ═══ -->
 <main class="main">
   <div class="topbar">
-    <div>
-      <div class="tp-title" id="tb-t">Create QR Code</div>
-      <div class="tp-sub" id="tb-s">Choose type → fill details → generate</div>
+    <div style="display:flex;align-items:center;gap:10px;min-width:0">
+      <button class="menu-btn" aria-label="Open menu" onclick="toggleRail()"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h12M3 9h12M3 13h12"/></svg></button>
+      <div>
+        <div class="tp-title" id="tb-t">QR Studio</div>
+        <div class="tp-sub" id="tb-s">Open-source QR generator with optional scan analytics</div>
+      </div>
     </div>
-    <div style="display:flex;gap:7px">
-      <button class="btn btn-ghost btn-sm" onclick="go('history',document.querySelectorAll('.nb')[1])">History</button>
-      <button class="btn btn-blue btn-sm" onclick="go('create',document.querySelectorAll('.nb')[0])">+ New QR</button>
+    <div class="top-actions">
+      <a class="btn btn-ghost btn-sm gh-link" href="https://github.com/smsvedang/qr-studio" target="_blank" rel="noopener">GitHub</a>
+      <button class="btn btn-blue btn-sm" onclick="go('create')">New QR</button>
     </div>
   </div>
 
   <div class="body">
 
-  <!-- ══ CREATE ══ -->
-  <div id="p-create" class="page active">
-    <div class="warn-box" id="setup-warn">⚠ <strong>Worker not configured.</strong> QR will work but scans won't be tracked. <button onclick="go('setup',document.querySelectorAll('.nb')[3])" style="background:none;border:none;color:var(--blue2);cursor:pointer;font-size:13px;font-family:inherit;padding:0">Setup →</button></div>
+  <div id="p-home" class="page">
+    <section class="hero">
+      <span class="bdg bb">Open source · Self-hostable · Private by default</span>
+      <h1>QR codes that look professional — and stay under your control.</h1>
+      <p>Generate 12 types of QR codes in the browser, brand them with a logo, print at high resolution, then optionally track every scan with a Cloudflare Worker and a Google Sheet you own.</p>
+      <div class="hero-cta">
+        <button class="btn btn-blue" onclick="go('create')">Start creating</button>
+        <button class="btn btn-ghost" onclick="go('host')">Host on your domain</button>
+      </div>
+      <div class="hero-badges">
+        <span class="tag">No signup</span>
+        <span class="tag">Works offline for generation</span>
+        <span class="tag">PWA / mobile ready</span>
+        <span class="tag">MIT license</span>
+      </div>
+    </section>
+    <div class="stats-strip">
+      <div class="stat-tile"><strong>12</strong><span>QR payload types</span></div>
+      <div class="stat-tile"><strong>$0</strong><span>Core stack cost</span></div>
+      <div class="stat-tile"><strong>1</strong><span>Static site to host</span></div>
+      <div class="stat-tile"><strong>∞</strong><span>Codes you can print</span></div>
+    </div>
+    <div class="feat-grid">
+      <article class="feat"><h3>Studio-grade output</h3><p>Colors, error correction, logo overlay, PNG / SVG / hi-res export for print.</p></article>
+      <article class="feat"><h3>Change the URL later</h3><p>Tracked codes redirect through your worker. Update the destination without reprinting posters.</p></article>
+      <article class="feat"><h3>Your data, your domain</h3><p>Serve the UI from GitHub Pages, nginx, Caddy, or Docker. Point a Worker at your own hostname.</p></article>
+      <article class="feat"><h3>Scan analytics</h3><p>Device, OS, browser, and country land in Google Sheets — not a SaaS dashboard you do not own.</p></article>
+      <article class="feat"><h3>Bulk + scanner</h3><p>Paste a list and download a grid, or decode codes with the camera or an image upload.</p></article>
+      <article class="feat"><h3>Built for forks</h3><p>Clear docs, copy-paste backends, and a config file so organizations can brand their own instance.</p></article>
+    </div>
+  </div>
+
+  <div id="p-create" class="page">
+    <div class="warn-box" id="setup-warn">Worker is not configured. Codes still work; scans will not be tracked. <button onclick="go('setup')" class="btn btn-ghost btn-xs">Open setup</button></div>
 
     <div class="card">
-      <div class="ch">QR Type</div>
+      <div class="ch">QR type</div>
       <div class="tgrid" id="type-grid">
         <button class="tb on" onclick="setType('url',this)"><span class="ti">🔗</span><span class="tn">URL</span></button>
         <button class="tb" onclick="setType('text',this)"><span class="ti">📝</span><span class="tn">Text</span></button>
@@ -294,7 +146,7 @@ a:hover{text-decoration:underline}
     </div>
 
     <div class="card">
-      <div class="ch">Style & Size</div>
+      <div class="ch">Style &amp; size</div>
       <div class="sgrid">
         <div class="cpair">
           <label>Foreground</label>
@@ -306,10 +158,10 @@ a:hover{text-decoration:underline}
         </div>
         <div class="cpair">
           <label>Size</label>
-          <select id="qr-size"><option value="200">200 — Small</option><option value="300" selected>300 — Medium</option><option value="400">400 — Large</option><option value="600">600 — Print</option><option value="800">800 — HiRes</option></select>
+          <select id="qr-size"><option value="200">200 — Small</option><option value="300" selected>300 — Medium</option><option value="400">400 — Large</option><option value="600">600 — Print</option><option value="800">800 — Hi-res</option></select>
         </div>
         <div class="cpair">
-          <label>Error Correction</label>
+          <label>Error correction</label>
           <div class="ecc-row">
             <button class="eb" onclick="setECC('L',this)">L</button>
             <button class="eb on" onclick="setECC('M',this)">M</button>
@@ -319,1484 +171,302 @@ a:hover{text-decoration:underline}
         </div>
         <div class="cpair">
           <label>Label</label>
-          <input id="qr-lbl" placeholder="For your records" style="height:34px">
+          <input id="qr-lbl" placeholder="For your records">
         </div>
         <div class="cpair">
           <label>Campaign</label>
-          <input id="qr-camp" list="camp-dl" placeholder="Optional group" style="height:34px">
+          <input id="qr-camp" list="camp-dl" placeholder="Optional group">
           <datalist id="camp-dl"></datalist>
         </div>
       </div>
-      <div style="margin-top:10px;display:flex;gap:5px;flex-wrap:wrap;align-items:center">
-        <span style="font-size:11px;color:var(--ink3)">Presets:</span>
+      <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <span class="hint">Presets</span>
         <button class="btn btn-ghost btn-xs" onclick="setPreset('#000000','#ffffff')">Classic</button>
         <button class="btn btn-ghost btn-xs" onclick="setPreset('#1a1c2e','#eef0ff')">Dark</button>
-        <button class="btn btn-ghost btn-xs" onclick="setPreset('#5b7dff','#eef1ff')">Blue</button>
-        <button class="btn btn-ghost btn-xs" onclick="setPreset('#1fd98e','#e8fdf5')">Green</button>
-        <button class="btn btn-ghost btn-xs" onclick="setPreset('#a97bff','#f4effe')">Purple</button>
-        <button class="btn btn-ghost btn-xs" onclick="setPreset('#f05c5c','#fff0f0')">Red</button>
+        <button class="btn btn-ghost btn-xs" onclick="setPreset('#4f46e5','#eef1ff')">Indigo</button>
+        <button class="btn btn-ghost btn-xs" onclick="setPreset('#059669','#ecfdf5')">Green</button>
+        <button class="btn btn-ghost btn-xs" onclick="setPreset('#7c3aed','#f5f3ff')">Purple</button>
+        <button class="btn btn-ghost btn-xs" onclick="setPreset('#dc2626','#fef2f2')">Red</button>
       </div>
-
-      <!-- Logo -->
-      <div style="margin-top:14px">
-        <label>Logo Overlay (optional)</label>
-        <div class="logo-drop" id="logo-drop" style="margin-top:5px" onclick="document.getElementById('logo-file').click()" ondragover="event.preventDefault();this.style.borderColor='var(--blue)'" ondragleave="this.style.borderColor=''" ondrop="handleLogoDrop(event)">
+      <div style="margin-top:16px">
+        <label>Logo overlay (optional)</label>
+        <div class="logo-drop" id="logo-drop" style="margin-top:6px" onclick="document.getElementById('logo-file').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleLogoDrop(event)">
           <input type="file" id="logo-file" accept="image/*" style="display:none" onchange="handleLogoFile(this.files[0])">
-          <div id="logo-empty"><div style="font-size:22px;margin-bottom:4px">🖼</div><div style="font-size:12px;color:var(--ink2);font-weight:500">Drop logo or click to upload</div><div style="font-size:11px;color:var(--ink3);margin-top:2px">PNG with transparency works best</div></div>
-          <div id="logo-prev-wrap" style="display:none"><img id="logo-prev-img" class="logo-prev"><div style="font-size:11px;color:var(--green);font-weight:500" id="logo-prev-name"></div></div>
+          <div id="logo-empty"><div style="font-size:22px;margin-bottom:4px">🖼</div><div style="font-size:13px;font-weight:600">Drop a logo or tap to upload</div><div class="hint">PNG with transparency scans best. Use high error correction (H).</div></div>
+          <div id="logo-prev-wrap" style="display:none"><img id="logo-prev-img" class="logo-prev" alt=""><div class="hint" id="logo-prev-name"></div></div>
         </div>
         <div id="logo-controls" style="display:none;margin-top:9px">
-          <label style="margin-bottom:5px;display:block">Position</label>
+          <label>Position</label>
           <div class="lpos-grid">
-            <button class="lp" onclick="setLP('tl',this)">↖ TL</button><button class="lp" onclick="setLP('tc',this)">↑ TC</button><button class="lp" onclick="setLP('tr',this)">↗ TR</button>
-            <button class="lp" onclick="setLP('ml',this)">← ML</button><button class="lp on" onclick="setLP('mc',this)">⊙ C</button><button class="lp" onclick="setLP('mr',this)">→ MR</button>
-            <button class="lp" onclick="setLP('bl',this)">↙ BL</button><button class="lp" onclick="setLP('bc',this)">↓ BC</button><button class="lp" onclick="setLP('br',this)">↘ BR</button>
+            <button class="lp" onclick="setLP('tl',this)">TL</button><button class="lp" onclick="setLP('tc',this)">TC</button><button class="lp" onclick="setLP('tr',this)">TR</button>
+            <button class="lp" onclick="setLP('ml',this)">ML</button><button class="lp on" onclick="setLP('mc',this)">Center</button><button class="lp" onclick="setLP('mr',this)">MR</button>
+            <button class="lp" onclick="setLP('bl',this)">BL</button><button class="lp" onclick="setLP('bc',this)">BC</button><button class="lp" onclick="setLP('br',this)">BR</button>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;margin-top:7px">
-            <span style="font-size:11px;color:var(--ink2)">Size:</span>
-            <input type="range" id="logo-sz" min="8" max="35" value="20" style="flex:1;accent-color:var(--blue)" oninput="document.getElementById('logo-sz-lbl').textContent=this.value+'%';refreshLogoOverlay()">
-            <span style="font-size:11px;color:var(--ink2);min-width:30px" id="logo-sz-lbl">20%</span>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+            <span class="hint">Size</span>
+            <input type="range" id="logo-sz" min="8" max="35" value="20" style="flex:1;accent-color:var(--accent)" oninput="document.getElementById('logo-sz-lbl').textContent=this.value+'%';refreshLogoOverlay()">
+            <span class="hint" id="logo-sz-lbl">20%</span>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
-            <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2);text-transform:none;letter-spacing:0;cursor:pointer">
-              <input type="checkbox" id="logo-bg" checked style="width:auto;accent-color:var(--blue)" onchange="refreshLogoOverlay()"> White bg behind logo
+          <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);text-transform:none;letter-spacing:0;cursor:pointer">
+              <input type="checkbox" id="logo-bg" checked style="width:auto" onchange="refreshLogoOverlay()"> White pad behind logo
             </label>
-            <button class="btn btn-red btn-xs" style="margin-left:auto" onclick="removeLogo()">✕ Remove</button>
+            <button class="btn btn-red btn-xs" style="margin-left:auto" onclick="removeLogo()">Remove</button>
           </div>
         </div>
       </div>
     </div>
 
-    <button class="btn btn-blue btn-full" onclick="doGenerate()">✦ Generate QR Code</button>
+    <button class="btn btn-blue btn-full" onclick="doGenerate()">Generate QR code</button>
 
-    <!-- Result -->
     <div id="qr-out" class="card" style="margin-top:14px">
-      <div class="ch">Your QR Code</div>
+      <div class="ch">Your QR code</div>
       <div class="qr-wrap">
         <div>
           <div id="qr-box"><div id="qr-canvas"></div></div>
           <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
-            <button class="btn btn-green btn-sm" onclick="dlPNG()">↓ PNG</button>
-            <button class="btn btn-ghost btn-sm" onclick="dlSVG()">↓ SVG</button>
-            <button class="btn btn-cyan btn-sm" onclick="dlHiRes()">↓ Hi-Res</button>
+            <button class="btn btn-green btn-sm" onclick="dlPNG()">PNG</button>
+            <button class="btn btn-ghost btn-sm" onclick="dlSVG()">SVG</button>
+            <button class="btn btn-cyan btn-sm" onclick="dlHiRes()">Hi-res</button>
           </div>
         </div>
         <div class="qr-meta">
-          <div style="font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">QR Content</div>
+          <div class="ch">QR content</div>
           <div class="mono-box" style="color:var(--ink)"><span class="u" id="r-content">—</span></div>
           <div id="r-track-wrap" style="display:none">
-            <div style="font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;margin-top:8px">Tracking URL</div>
-            <div class="mono-box"><span class="u" id="r-turl">—</span><button class="cbtn" onclick="copyEl('r-turl')">⎘</button></div>
+            <div class="ch">Tracking URL</div>
+            <div class="mono-box"><span class="u" id="r-turl">—</span><button class="cbtn" onclick="copyEl('r-turl')">Copy</button></div>
           </div>
           <div class="saved-note" id="r-saved"></div>
           <div id="r-tags" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:9px"></div>
-          <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="resetCreate()">+ Create Another</button>
+          <button class="btn btn-ghost btn-sm" style="margin-top:12px" onclick="resetCreate()">Create another</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ══ HISTORY ══ -->
   <div id="p-history" class="page">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:9px">
-      <div><div style="font-size:17px;font-weight:600;margin-bottom:2px">QR History</div><div style="font-size:13px;color:var(--ink3)">Locally saved (this browser)</div></div>
-      <div style="display:flex;gap:7px"><input id="hist-search" placeholder="Search..." style="width:170px" oninput="filterHistory()"><button class="btn btn-ghost btn-sm" onclick="clearHistory()">Clear All</button></div>
+    <div class="page-head">
+      <div><h2>History</h2><p>Stored in this browser only</p></div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap"><input id="hist-search" placeholder="Search…" style="width:min(100%,180px)" oninput="filterHistory()"><button class="btn btn-ghost btn-sm" onclick="clearHistory()">Clear all</button></div>
     </div>
-    <div id="hist-body"><div class="empty">Koi QR nahi — Create tab se banao!</div></div>
+    <div id="hist-body"><div class="empty">No QR codes yet.</div></div>
   </div>
 
-  <!-- ══ TRACKED ══ -->
   <div id="p-tracked" class="page">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:9px">
-      <div><div style="font-size:17px;font-weight:600;margin-bottom:2px">Tracked QRs</div><div style="font-size:13px;color:var(--ink3)">Scans logged in Google Sheets</div></div>
-      <button class="btn btn-ghost btn-sm" onclick="loadTracked()">↻ Refresh</button>
+    <div class="page-head">
+      <div><h2>Tracked QRs</h2><p>Destinations live in your Google Sheet</p></div>
+      <button class="btn btn-ghost btn-sm" onclick="loadTracked()">Refresh</button>
     </div>
     <div id="tracked-body"><div class="loading">Loading…</div></div>
   </div>
 
-  <!-- ══ SETUP ══ -->
   <div id="p-setup" class="page">
-    <div style="font-size:17px;font-weight:600;margin-bottom:4px">Tracking Setup</div>
-    <div style="font-size:13px;color:var(--ink3);margin-bottom:18px">Ek baar setup karo — phir sab scans Google Sheets mein log hote hain</div>
-
-    <div style="background:rgba(91,125,255,.08);border:1px solid rgba(91,125,255,.2);border-radius:var(--r);padding:11px 13px;margin-bottom:16px;font-size:13px;color:var(--ink2);line-height:1.7">
-      <strong style="color:var(--blue2)">Flow:</strong> QR → <strong style="color:var(--ink)">Cloudflare Worker</strong> (proper redirect) → Final URL + logs to <strong style="color:var(--ink)">Apps Script</strong> → Google Sheets
+    <div class="page-head"><div><h2>Tracking setup</h2><p>One-time. After this, URL codes can log scans and change destination later.</p></div></div>
+    <div class="card" style="background:color-mix(in srgb, var(--accent) 8%, var(--s1))">
+      <strong>Flow:</strong> printed QR → your Cloudflare Worker (redirect + geo) → Apps Script → Google Sheets you own.
     </div>
-
-    <div class="step"><div class="step-h"><div class="step-n">1</div><div class="step-t">Google Sheet banao</div></div>
-      <p>Nayi Google Sheet banao → URL se ID copy karo:</p>
-      <div class="codeblock">https://docs.google.com/spreadsheets/d/<span style="color:var(--amber)">SHEET_ID_YAHAN</span>/edit</div>
+    <div class="step"><div class="step-h"><div class="step-n">1</div><div class="step-t">Create a Google Sheet</div></div>
+      <p>Open a new sheet and copy the ID from the URL:</p>
+      <div class="codeblock">https://docs.google.com/spreadsheets/d/<span style="color:var(--amber)">SHEET_ID</span>/edit</div>
       <div style="display:flex;gap:7px;align-items:flex-end;flex-wrap:wrap;margin-top:9px">
         <div style="flex:1;min-width:180px"><label>Sheet ID</label><input id="s-sid" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms" oninput="saveSetup()" style="margin-top:4px"></div>
-        <a href="https://sheets.new" target="_blank" class="btn btn-ghost btn-sm">Open Sheets ↗</a>
+        <a href="https://sheets.new" target="_blank" rel="noopener" class="btn btn-ghost btn-sm">Open Sheets</a>
       </div>
     </div>
-
-    <div class="step"><div class="step-h"><div class="step-n">2</div><div class="step-t">Apps Script deploy karo</div></div>
-      <p>1. <a href="https://script.google.com" target="_blank">script.google.com</a> → New project</p>
-      <p>2. Sidebar mein <kbd>⌨ Code.gs</kbd> → <kbd>⎘ Copy All Code</kbd> → Apps Script mein paste karo</p>
-      <p>3. Line 9 pe <code>SHEET_ID</code> apna daalo → <kbd>Ctrl+S</kbd></p>
-      <p>4. <kbd>Deploy</kbd> → <kbd>New deployment</kbd> → Web app → Execute as: Me → Access: Anyone → Deploy</p>
-      <p>5. <strong style="color:var(--ink)">Apps Script URL copy karo</strong></p>
+    <div class="step"><div class="step-h"><div class="step-n">2</div><div class="step-t">Deploy Apps Script</div></div>
+      <p>1. <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> → New project</p>
+      <p>2. Copy <kbd>Apps Script</kbd> from this app → paste into the editor</p>
+      <p>3. Set <code>SHEET_ID</code> → save</p>
+      <p>4. Deploy → New deployment → Web app → Execute as: Me → Who has access: Anyone → Deploy</p>
+      <p>5. Copy the web app URL</p>
     </div>
-
-    <div class="step"><div class="step-h"><div class="step-n">3</div><div class="step-t">Cloudflare Worker deploy karo</div></div>
-      <p>1. <a href="https://workers.cloudflare.com" target="_blank">cloudflare.com</a> → Workers &amp; Pages → Create Worker</p>
-      <p>2. "Start with Hello World!" → naam do → Deploy → Edit Code</p>
-      <p>3. Sidebar mein <kbd>☁ worker.js</kbd> → <kbd>⎘ Copy All Code</kbd> → Cloudflare mein paste karo</p>
-      <p>4. Line 11 pe <code>APPS_SCRIPT_URL</code> mein Step 2 ka URL daalo</p>
-      <p>5. <kbd>Save and Deploy</kbd> → <strong style="color:var(--ink)">Worker URL copy karo</strong></p>
-      <div class="codeblock">Example: https://qr-redirect.<span style="color:var(--amber)">tumhara-naam</span>.workers.dev</div>
+    <div class="step"><div class="step-h"><div class="step-n">3</div><div class="step-t">Deploy the Cloudflare Worker</div></div>
+      <p>Workers &amp; Pages → Create → paste <kbd>worker.js</kbd> → set <code>APPS_SCRIPT_URL</code> → Save and Deploy.</p>
+      <p>Bind a custom domain such as <code>qr.yourdomain.com</code> if you want branded short links.</p>
     </div>
-
-    <div class="step"><div class="step-h"><div class="step-n">4</div><div class="step-t">Worker URL yahan daalo</div></div>
+    <div class="step"><div class="step-h"><div class="step-n">4</div><div class="step-t">Paste the Worker URL here</div></div>
       <div style="margin-bottom:11px">
         <label>Cloudflare Worker URL</label>
-        <input id="s-url" placeholder="https://qr-redirect.vedang.workers.dev" oninput="saveSetup()" oninput="saveSetup()" style="margin-top:4px">
-        <div class="hint" style="margin-top:3px">QR codes is URL ke /r/:id format mein generate honge</div>
+        <input id="s-url" placeholder="https://qr.yourdomain.com" oninput="saveSetup()" style="margin-top:4px">
+        <div class="hint" style="margin-top:4px">Tracked codes use <code>/r/:id</code> on this origin.</div>
       </div>
       <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
-        <button class="btn btn-blue btn-sm" onclick="testConn()">Test Connection</button>
+        <button class="btn btn-blue btn-sm" onclick="testConn()">Test connection</button>
         <span id="test-res" style="font-size:12px"></span>
       </div>
     </div>
-
-    <div class="step"><div class="step-h"><div class="step-n" style="background:var(--green)">✓</div><div class="step-t">Name (optional)</div></div>
-      <div><label>Organization / Name</label><input id="s-org" placeholder="Sahyog Medical" oninput="saveSetup()" style="margin-top:4px"></div>
+    <div class="step"><div class="step-h"><div class="step-n" style="background:var(--green)">✓</div><div class="step-t">Organization name (optional)</div></div>
+      <div><label>Shown in your notes only</label><input id="s-org" placeholder="Your org" oninput="saveSetup()" style="margin-top:4px"></div>
     </div>
   </div>
 
-  <!-- ══ BULK ══ -->
   <div id="p-bulk" class="page">
-    <div style="font-size:17px;font-weight:600;margin-bottom:4px">Bulk QR Generator</div>
-    <div style="font-size:13px;color:var(--ink3);margin-bottom:18px">Ek saath multiple QR codes generate karo</div>
+    <div class="page-head"><div><h2>Bulk generator</h2><p>One QR per line. Downloads stay in the browser.</p></div></div>
     <div class="card">
-      <div class="ch">Items (one per line)</div>
+      <div class="ch">Items</div>
       <div class="fg" style="margin-bottom:12px">
         <label>Type</label>
-        <select id="bulk-type" style="margin-top:4px"><option value="url">URLs</option><option value="text">Plain Text</option><option value="phone">Phone Numbers</option><option value="number">Numbers</option></select>
+        <select id="bulk-type"><option value="url">URLs</option><option value="text">Plain text</option><option value="phone">Phone numbers</option><option value="number">Numbers</option></select>
       </div>
       <div class="fg">
         <label>Items <span id="bulk-cnt" style="color:var(--ink3);font-weight:400;text-transform:none;letter-spacing:0">(0 lines)</span></label>
-        <textarea id="bulk-input" rows="8" placeholder="https://example.com/page1&#10;https://example.com/page2&#10;https://example.com/page3" oninput="updateBulkCnt()" style="margin-top:4px;font-family:'DM Mono',monospace;font-size:12px"></textarea>
+        <textarea id="bulk-input" rows="8" placeholder="https://example.com/a&#10;https://example.com/b" oninput="updateBulkCnt()" style="margin-top:4px;font-family:var(--mono);font-size:12px"></textarea>
       </div>
       <div style="display:flex;gap:9px;margin-top:12px;flex-wrap:wrap">
-        <div class="fg" style="flex:1;min-width:110px"><label>Size</label><select id="bulk-sz" style="margin-top:4px"><option value="200">200px</option><option value="300" selected>300px</option><option value="400">400px</option></select></div>
-        <div class="fg" style="flex:1;min-width:110px"><label>Foreground</label><input type="color" id="bulk-fg" value="#000000" style="margin-top:4px;height:34px"></div>
-        <div class="fg" style="flex:1;min-width:110px"><label>Background</label><input type="color" id="bulk-bg" value="#ffffff" style="margin-top:4px;height:34px"></div>
+        <div class="fg" style="flex:1;min-width:110px"><label>Size</label><select id="bulk-sz"><option value="200">200px</option><option value="300" selected>300px</option><option value="400">400px</option></select></div>
+        <div class="fg" style="flex:1;min-width:110px"><label>Foreground</label><input type="color" id="bulk-fg" value="#000000" style="height:42px"></div>
+        <div class="fg" style="flex:1;min-width:110px"><label>Background</label><input type="color" id="bulk-bg" value="#ffffff" style="height:42px"></div>
       </div>
-      <button class="btn btn-blue btn-full" style="margin-top:14px" onclick="doBulk()">⊞ Generate All</button>
+      <button class="btn btn-blue btn-full" style="margin-top:14px" onclick="doBulk()">Generate all</button>
     </div>
     <div id="bulk-out" style="display:none">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px">
-        <div style="font-size:14px;font-weight:600" id="bulk-out-t"></div>
-        <button class="btn btn-green btn-sm" onclick="dlAllBulk()">↓ Download All</button>
+      <div class="page-head">
+        <div class="tp-title" id="bulk-out-t"></div>
+        <button class="btn btn-green btn-sm" onclick="dlAllBulk()">Download all</button>
       </div>
       <div id="bulk-grid"></div>
     </div>
   </div>
 
-  <!-- ══ SCANNER ══ -->
   <div id="p-scanner" class="page">
-    <div style="font-size:17px;font-weight:600;margin-bottom:4px">QR Scanner</div>
-    <div style="font-size:13px;color:var(--ink3);margin-bottom:18px">Image upload karke QR code read karo</div>
-    <div class="card" style="text-align:center">
-      <div style="border:2px dashed var(--bd2);border-radius:var(--r);padding:36px 18px;margin-bottom:14px;cursor:pointer;transition:.14s" id="scan-drop" onclick="document.getElementById('scan-file').click()" ondragover="event.preventDefault();this.style.borderColor='var(--blue)'" ondragleave="this.style.borderColor=''" ondrop="handleScanDrop(event)">
-        <div style="font-size:36px;margin-bottom:10px">◉</div>
-        <div style="font-size:14px;font-weight:500;margin-bottom:4px">Drop QR image here</div>
-        <div style="font-size:12px;color:var(--ink3)">ya click karke select karo (PNG, JPG, screenshot)</div>
-        <input type="file" id="scan-file" accept="image/*" style="display:none" onchange="scanQR(this.files[0])">
+    <div class="page-head"><div><h2>Scanner</h2><p>Decode with the camera or an image. Runs locally.</p></div></div>
+    <div class="card">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+        <button class="btn btn-blue btn-sm" id="cam-toggle" onclick="toggleCamera()">Start camera</button>
+        <button class="btn btn-ghost btn-sm" onclick="document.getElementById('scan-file').click()">Upload image</button>
+      </div>
+      <div class="cam-wrap" id="cam-wrap">
+        <video id="cam-video" playsinline muted></video>
+        <div class="cam-frame"></div>
+      </div>
+      <div style="border:2px dashed var(--bd2);border-radius:var(--r);padding:28px 16px;margin-top:12px;text-align:center;cursor:pointer" id="scan-drop" onclick="document.getElementById('scan-file').click()" ondragover="event.preventDefault()" ondrop="handleScanDrop(event)">
+        <div style="font-weight:700;margin-bottom:4px">Drop a QR image</div>
+        <div class="hint">PNG, JPG, or a screenshot</div>
+        <input type="file" id="scan-file" accept="image/*" capture="environment" style="display:none" onchange="scanQR(this.files[0])">
       </div>
       <div id="scan-result" style="display:none">
         <div class="divider"></div>
-        <div style="font-size:11px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">Scanned Content</div>
-        <div class="mono-box" style="text-align:left;margin-bottom:11px"><span class="u" id="scan-text">—</span><button class="cbtn" onclick="copyEl('scan-text')">⎘</button></div>
-        <div id="scan-actions" style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap"></div>
+        <div class="ch">Scanned content</div>
+        <div class="mono-box"><span class="u" id="scan-text">—</span><button class="cbtn" onclick="copyEl('scan-text')">Copy</button></div>
+        <div id="scan-actions" style="display:flex;gap:7px;flex-wrap:wrap"></div>
       </div>
     </div>
-    <div class="card"><div class="ch">How it works</div><p style="font-size:13px;color:var(--ink2);line-height:1.7">Koi bhi QR code image upload karo — PNG, JPG, screenshot — yeh tool andar ka content read kar dega. Puri tarah offline kaam karta hai, browser mein directly.</p></div>
   </div>
 
-  <!-- ══ GUIDE ══ -->
   <div id="p-guide" class="page">
-    <div style="font-size:17px;font-weight:600;margin-bottom:4px">User Guide</div>
-    <div style="font-size:13px;color:var(--ink3);margin-bottom:18px">Complete setup aur usage guide</div>
-
-    <div class="card" style="background:linear-gradient(135deg,rgba(91,125,255,.07),rgba(34,212,224,.05));border-color:rgba(91,125,255,.25)">
-      <div style="font-size:14px;font-weight:600;color:var(--blue2);margin-bottom:5px">◈ QR Studio kya hai?</div>
-      <p style="font-size:13px;color:var(--ink2);line-height:1.8">12 types ke QR codes banao, logo lagao, bulk generate karo, aur Cloudflare Worker + Google Sheets se scan tracking karo. Koi server kharidna nahi, koi cost nahi.</p>
+    <div class="page-head"><div><h2>User guide</h2><p>Everything you need to generate, print, track, and host.</p></div></div>
+    <div class="card">
+      <h3 style="margin-bottom:6px">What QR Studio is</h3>
+      <p style="color:var(--ink2)">A static web app. Generation never needs a server. Tracking is optional and uses infrastructure you deploy: a Worker for redirects and a Sheet for logs.</p>
     </div>
-
-    <div class="step" style="margin-top:14px"><div class="step-h"><div class="step-n">A</div><div class="step-t">Setup (ek baar)</div></div>
-      <p><strong style="color:var(--ink)">Step 1 — Google Sheet:</strong> sheets.new → nayi sheet → URL se ID copy karo</p>
-      <p><strong style="color:var(--ink)">Step 2 — Apps Script:</strong> script.google.com → New project → Code.gs tab se code copy → paste → Sheet ID daalo → Deploy as Web app (Me/Anyone) → URL copy karo</p>
-      <p><strong style="color:var(--ink)">Step 3 — Cloudflare Worker:</strong> cloudflare.com → Workers → Create → Edit Code → worker.js tab se code copy → paste → Line 11 pe Apps Script URL daalo → Deploy → Worker URL copy karo</p>
-      <p><strong style="color:var(--ink)">Step 4:</strong> Setup tab → Worker URL paste karo → Test karo ✓</p>
+    <div class="step"><div class="step-h"><div class="step-n">A</div><div class="step-t">Create a code</div></div>
+      <p>Create → pick a type → fill fields → style → Generate → download PNG or SVG. Use error correction <strong>H</strong> if you add a logo.</p>
     </div>
-
-    <div class="step"><div class="step-h"><div class="step-n">B</div><div class="step-t">QR Code Banana</div></div>
-      <p>Create QR → type select karo → details bharo → style/size/logo choose karo → Generate → PNG/SVG download karo → Print!</p>
+    <div class="step"><div class="step-h"><div class="step-n">B</div><div class="step-t">Track scans (optional)</div></div>
+      <p>Finish Setup, then generate a URL type. The QR encodes your Worker path, not the final site. Stats appear under Tracked QRs.</p>
     </div>
-
-    <div class="step"><div class="step-h"><div class="step-n">C</div><div class="step-t">⭐ URL Badalna Bina Reprint Kiye</div></div>
-      <p>Tracked QRs tab → kisi bhi QR ke saamne ✎ Edit → nayi URL daalo. Same printed QR, naya destination. Poster, sticker, parcel — kuch bhi reprint nahi karni!</p>
+    <div class="step"><div class="step-h"><div class="step-n">C</div><div class="step-t">Change destination without reprinting</div></div>
+      <p>Tracked QRs → Edit → new URL. Posters, stickers, and packaging keep the same graphic.</p>
     </div>
-
-    <div class="step"><div class="step-h"><div class="step-n">D</div><div class="step-t">QR Types</div></div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:7px;margin-top:5px">
-        <div style="background:var(--s3);border-radius:7px;padding:9px 11px"><div style="font-weight:600;margin-bottom:2px">🔗 URL</div><div style="font-size:12px;color:var(--ink3)">Website link — scan tracked</div></div>
-        <div style="background:var(--s3);border-radius:7px;padding:9px 11px"><div style="font-weight:600;margin-bottom:2px">📶 WiFi</div><div style="font-size:12px;color:var(--ink3)">Password share without showing</div></div>
-        <div style="background:var(--s3);border-radius:7px;padding:9px 11px"><div style="font-weight:600;margin-bottom:2px">💳 UPI</div><div style="font-size:12px;color:var(--ink3)">Payment QR with amount</div></div>
-        <div style="background:var(--s3);border-radius:7px;padding:9px 11px"><div style="font-weight:600;margin-bottom:2px">👤 Contact</div><div style="font-size:12px;color:var(--ink3)">Digital business card</div></div>
-        <div style="background:var(--s3);border-radius:7px;padding:9px 11px"><div style="font-weight:600;margin-bottom:2px">💚 WhatsApp</div><div style="font-size:12px;color:var(--ink3)">Direct chat + pre-filled msg</div></div>
-        <div style="background:var(--s3);border-radius:7px;padding:9px 11px"><div style="font-weight:600;margin-bottom:2px">📍 Location</div><div style="font-size:12px;color:var(--ink3)">Google Maps drop pin</div></div>
+    <div class="step"><div class="step-h"><div class="step-n">D</div><div class="step-t">Types</div></div>
+      <div class="feat-grid" style="margin-top:8px">
+        <div class="feat"><h3>URL</h3><p>Website links. Only type that can be tracked.</p></div>
+        <div class="feat"><h3>WiFi</h3><p>Join a network without reading the password aloud.</p></div>
+        <div class="feat"><h3>UPI</h3><p>India payments with optional amount and note.</p></div>
+        <div class="feat"><h3>Contact</h3><p>vCard for phones to save a person or business.</p></div>
+        <div class="feat"><h3>WhatsApp</h3><p>Opens a chat with a pre-filled message.</p></div>
+        <div class="feat"><h3>Location / Event</h3><p>Maps pin or calendar event payload.</p></div>
       </div>
     </div>
-
-    <div class="card" style="border-color:rgba(240,92,92,.2);background:rgba(240,92,92,.04);margin-top:4px">
-      <div style="font-size:13px;font-weight:600;color:var(--red);margin-bottom:7px">Common Problems</div>
-      <p style="font-size:13px;color:var(--ink2);margin-bottom:7px">❓ <strong style="color:var(--ink)">Redirect nahi ho raha:</strong> Browser mein Worker URL/health kholo — JSON aana chahiye.</p>
-      <p style="font-size:13px;color:var(--ink2);margin-bottom:7px">❓ <strong style="color:var(--ink)">Sheets mein data nahi aa raha:</strong> Worker mein APPS_SCRIPT_URL check karo. Apps Script Access: "Anyone" hona chahiye.</p>
-      <p style="font-size:13px;color:var(--ink2)">❓ <strong style="color:var(--ink)">QR not found:</strong> Worker URL Setup tab mein sahi hai? QR save hua tha? Tracked QRs tab mein dekho.</p>
+    <div class="card" style="border-color:color-mix(in srgb, var(--red) 30%, var(--bd))">
+      <div class="ch">Troubleshooting</div>
+      <p style="margin-bottom:8px"><strong>Redirect fails:</strong> open <code>/health</code> on the Worker. You should see JSON.</p>
+      <p style="margin-bottom:8px"><strong>Sheet stays empty:</strong> Apps Script access must be Anyone; Worker <code>APPS_SCRIPT_URL</code> must be the <code>/exec</code> URL.</p>
+      <p><strong>QR not found:</strong> the ID was never saved, or the Worker URL in Setup does not match the printed origin.</p>
     </div>
-
-    <div style="text-align:center;padding:18px;color:var(--ink3);font-size:12px;border-top:1px solid var(--bd);margin-top:8px">© 2025 <strong style="color:var(--ink2)">Vedang Soni</strong> · QR Studio v2.1</div>
   </div>
 
-  <!-- ══ CODE.GS ══ -->
+  <div id="p-host" class="page">
+    <div class="page-head"><div><h2>Self-host on your domain</h2><p>The UI is static files. Put them behind any HTTPS origin.</p></div></div>
+    <div class="step"><div class="step-h"><div class="step-n">1</div><div class="step-t">GitHub Pages</div></div>
+      <p>Fork the repo → Settings → Pages → GitHub Actions. The included workflow publishes the site on every push to <code>main</code>.</p>
+      <p>Optional: add a custom domain in Pages settings and a CNAME at your DNS host.</p>
+    </div>
+    <div class="step"><div class="step-h"><div class="step-n">2</div><div class="step-t">Docker</div></div>
+      <div class="codeblock">docker compose up --build -d
+# serves on http://localhost:8080</div>
+    </div>
+    <div class="step"><div class="step-h"><div class="step-n">3</div><div class="step-t">nginx or Caddy</div></div>
+      <p>Copy the repository to your web root. Sample configs live in <code>docker/nginx.conf</code> and <code>Caddyfile</code>. Point DNS A/AAAA or CNAME at the host.</p>
+    </div>
+    <div class="step"><div class="step-h"><div class="step-n">4</div><div class="step-t">Brand the instance</div></div>
+      <p>Edit <code>config.js</code>: set <code>appName</code>, <code>defaultWorkerUrl</code>, and optionally <code>analyticsId</code>. Replace <code>assets/icons/logo.svg</code> if you want your mark.</p>
+    </div>
+    <div class="step"><div class="step-h"><div class="step-n">5</div><div class="step-t">Custom short domain</div></div>
+      <p>Attach a hostname to the Worker (for example <code>go.example.com</code>) and paste that origin into Setup. Printed codes stay on your brand.</p>
+    </div>
+  </div>
+
   <div id="p-codepage" class="page">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;flex-wrap:wrap;gap:9px">
-      <div><div style="font-size:17px;font-weight:600;margin-bottom:3px">Code.gs — Apps Script</div><div style="font-size:13px;color:var(--ink3)">Google Apps Script mein paste karo</div></div>
-      <button class="btn btn-blue btn-sm" onclick="copyCode('code-gs-data')">⎘ Copy All Code</button>
+    <div class="page-head">
+      <div><h2>Code.gs</h2><p>Paste into Google Apps Script. Set SHEET_ID.</p></div>
+      <button class="btn btn-blue btn-sm" onclick="copyCode('code-gs-display')">Copy all</button>
     </div>
-    <div style="background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.22);border-radius:var(--r);padding:11px 13px;margin-bottom:14px;font-size:13px;color:var(--amber)">⚠ Line 9 pe <code>SHEET_ID</code> ki jagah apna Google Sheet ID daalo</div>
     <div class="code-display-wrap">
-      <pre class="code-pre" id="code-gs-display"></pre>
-      <button class="btn btn-ghost btn-xs code-copy-btn" onclick="copyCode('code-gs-data')">⎘ Copy</button>
+      <pre class="code-pre" id="code-gs-display">Loading…</pre>
+      <button class="btn btn-ghost btn-xs code-copy-btn" onclick="copyCode('code-gs-display')">Copy</button>
     </div>
-    <div style="text-align:center;padding:18px;color:var(--ink3);font-size:12px;border-top:1px solid var(--bd);margin-top:14px">© 2025 <strong style="color:var(--ink2)">Vedang Soni</strong> · QR Studio · Apps Script Backend</div>
   </div>
 
-  <!-- ══ WORKER.JS ══ -->
   <div id="p-workerpage" class="page">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;flex-wrap:wrap;gap:9px">
-      <div><div style="font-size:17px;font-weight:600;margin-bottom:3px">worker.js — Cloudflare Worker</div><div style="font-size:13px;color:var(--ink3)">Cloudflare Worker mein paste karo</div></div>
-      <button class="btn btn-blue btn-sm" onclick="copyCode('worker-js-data')">⎘ Copy All Code</button>
-    </div>
-    <div style="background:rgba(245,166,35,.06);border:1px solid rgba(245,166,35,.22);border-radius:var(--r);padding:11px 13px;margin-bottom:14px;font-size:13px;color:var(--amber)">⚠ Line 11 pe <code>APPS_SCRIPT_URL</code> mein apna Apps Script URL daalo</div>
-    <div style="background:rgba(91,125,255,.07);border:1px solid rgba(91,125,255,.2);border-radius:var(--r);padding:11px 13px;margin-bottom:14px;font-size:13px;color:var(--ink2);line-height:1.7">
-      <strong style="color:var(--ink)">Steps:</strong> cloudflare.com → Workers &amp; Pages → Create → "Start with Hello World!" → naam do → Deploy → Edit Code → saara code paste karo → Line 11 pe URL daalo → Save and Deploy
+    <div class="page-head">
+      <div><h2>worker.js</h2><p>Cloudflare Worker. Set APPS_SCRIPT_URL or a Wrangler secret.</p></div>
+      <button class="btn btn-blue btn-sm" onclick="copyCode('worker-js-display')">Copy all</button>
     </div>
     <div class="code-display-wrap">
-      <pre class="code-pre" id="worker-js-display"></pre>
-      <button class="btn btn-ghost btn-xs code-copy-btn" onclick="copyCode('worker-js-data')">⎘ Copy</button>
+      <pre class="code-pre" id="worker-js-display">Loading…</pre>
+      <button class="btn btn-ghost btn-xs code-copy-btn" onclick="copyCode('worker-js-display')">Copy</button>
     </div>
-    <div style="text-align:center;padding:18px;color:var(--ink3);font-size:12px;border-top:1px solid var(--bd);margin-top:14px">© 2025 <strong style="color:var(--ink2)">Vedang Soni</strong> · QR Studio · Cloudflare Worker</div>
   </div>
 
-  </div><!-- /body -->
+  </div>
 </main>
 </div>
 
-<!-- STATS MODAL -->
+<nav class="bottom-nav" aria-label="Primary">
+  <button class="bn" data-nav="home" onclick="go('home',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button class="bn" data-nav="create" onclick="go('create',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Create</button>
+  <button class="bn" data-nav="history" onclick="go('history',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>History</button>
+  <button class="bn" data-nav="scanner" onclick="go('scanner',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5h3M20 8V5h-3M4 16v3h3M20 16v3h-3M7 12h10"/></svg>Scan</button>
+  <button class="bn" onclick="toggleRail(true)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 7h14M5 12h14M5 17h14"/></svg>More</button>
+</nav>
+
 <div class="ov" id="stats-ov" onclick="closeModal('stats-ov')">
   <div class="modal" onclick="event.stopPropagation()">
-    <div class="modal-h"><div><div class="modal-t" id="sm-t">Stats</div><div style="font-size:11px;color:var(--ink3);font-family:'DM Mono',monospace;margin-top:2px" id="sm-s"></div></div><button class="xbtn" onclick="closeModal('stats-ov')">×</button></div>
+    <div class="modal-h"><div><div class="modal-t" id="sm-t">Stats</div><div class="hint" id="sm-s"></div></div><button class="xbtn" onclick="closeModal('stats-ov')">×</button></div>
     <div id="sm-body"><div class="loading">Loading…</div></div>
   </div>
 </div>
 
-<!-- EDIT MODAL -->
 <div class="ov" id="edit-ov" onclick="closeModal('edit-ov')">
   <div class="modal" onclick="event.stopPropagation()">
-    <div class="modal-h"><div><div class="modal-t">Edit Destination URL</div><div style="font-size:12px;color:var(--green);margin-top:2px">✓ Same QR — sirf destination badlega</div></div><button class="xbtn" onclick="closeModal('edit-ov')">×</button></div>
+    <div class="modal-h"><div><div class="modal-t">Edit destination URL</div><div class="hint" style="color:var(--green)">Same printed QR — new target</div></div><button class="xbtn" onclick="closeModal('edit-ov')">×</button></div>
     <input type="hidden" id="edit-id">
     <div class="fl">
-      <div class="fg"><label>QR ID</label><input id="edit-id-show" disabled style="opacity:.5;margin-top:4px"></div>
-      <div class="fg"><label>New URL *</label><input id="edit-url" type="url" placeholder="https://..." style="margin-top:4px"></div>
-      <div class="fg"><label>Label</label><input id="edit-lbl" style="margin-top:4px"></div>
+      <div class="fg"><label>QR ID</label><input id="edit-id-show" disabled style="opacity:.5"></div>
+      <div class="fg"><label>New URL *</label><input id="edit-url" type="url" placeholder="https://"></div>
+      <div class="fg"><label>Label</label><input id="edit-lbl"></div>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:7px;margin-top:16px">
       <button class="btn btn-ghost" onclick="closeModal('edit-ov')">Cancel</button>
-      <button class="btn btn-blue" id="edit-save-btn" onclick="doEditSave()">Save Changes</button>
+      <button class="btn btn-blue" id="edit-save-btn" onclick="doEditSave()">Save changes</button>
     </div>
   </div>
 </div>
 
 <div id="toast"></div>
-
-<script>
-// ═══════════════════════════════════════════════════════
-//  QR Studio v2.1 — © 2025 Vedang Soni
-//  Clean build — no embedded HTML strings in JS
-// ═══════════════════════════════════════════════════════
-
-// ── STATE ──
-const S = {
-  workerUrl: ls('qs_wurl') || '',
-  sheetId:   ls('qs_sid')  || '',
-  org:       ls('qs_org')  || '',
-  curType:   'url',
-  curId:     '',
-  curContent:'',
-  ecc:       'M',
-  history:   JSON.parse(ls('qs_hist') || '[]'),
-};
-const LOGO = { img: null, pos: 'mc' };
-
-// ── QR TYPE DEFINITIONS ──
-const TYPES = {
-  url:{
-    label:'URL / Link', icon:'🔗', tracked:true,
-    fields:`<div class="fl">
-      <div class="fg">
-        <label>URL *</label>
-        <input id="f-url" type="url" placeholder="https://sahyogmedical.in/offer" style="margin-top:4px" oninput="clearShortened()">
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-ghost btn-sm" type="button" onclick="shortenUrl()" id="shorten-btn" style="flex-shrink:0">✂ Shorten URL</button>
-        <span id="shorten-status" style="font-size:11px;color:var(--ink3)"></span>
-      </div>
-      <div id="shorten-result" style="display:none;background:rgba(34,212,224,.06);border:1px solid rgba(34,212,224,.2);border-radius:9px;padding:11px 13px;margin-top:2px">
-        <div style="font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px">Shortened URL</div>
-        <div style="display:flex;align-items:center;gap:7px">
-          <span id="shorten-url-val" style="font-family:'DM Mono',monospace;font-size:12px;color:var(--cyan);word-break:break-all;flex:1"></span>
-          <button class="cbtn" title="Copy" onclick="copyEl('shorten-url-val')">⎘</button>
-        </div>
-        <div style="display:flex;gap:7px;margin-top:9px;flex-wrap:wrap">
-          <button class="btn btn-cyan btn-sm" onclick="useShortened()">↑ Use as QR URL</button>
-          <button class="btn btn-ghost btn-sm" onclick="clearShortened()">✕ Dismiss</button>
-        </div>
-      </div>
-    </div>`,
-    build(){ const u=v('f-url').trim(); if(!u) return err('URL daalo'); try{new URL(u)}catch{return err('https:// se shuru karo')} return u; }
-  },
-  text:{
-    label:'Plain Text', icon:'📝', tracked:false,
-    fields:`<div class="fl"><div class="fg"><label>Text *</label><textarea id="f-txt" rows="4" placeholder="Serial number, instructions, notes..." style="margin-top:4px"></textarea></div></div>`,
-    build(){ const t=v('f-txt').trim(); if(!t) return err('Text daalo'); return t; }
-  },
-  wifi:{
-    label:'WiFi', icon:'📶', tracked:false,
-    fields:`<div class="fl"><div class="fg"><label>Network Name (SSID) *</label><input id="f-ssid" placeholder="MyWiFi" style="margin-top:4px"></div><div class="fg"><label>Password</label><input id="f-wpass" placeholder="Leave blank if open" style="margin-top:4px"></div><div class="fg"><label>Security</label><select id="f-wsec" style="margin-top:4px"><option>WPA</option><option>WEP</option><option>nopass</option></select></div><div style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" id="f-whid" style="width:auto;margin:0"><label style="text-transform:none;letter-spacing:0;font-size:13px">Hidden network</label></div></div>`,
-    build(){ const s=v('f-ssid').trim(); if(!s) return err('Network name daalo'); const p=v('f-wpass'),sec=v('f-wsec'),h=document.getElementById('f-whid').checked?'true':'false'; return `WIFI:T:${sec};S:${s};P:${p};H:${h};;`; }
-  },
-  vcard:{
-    label:'Contact', icon:'👤', tracked:false,
-    fields:`<div class="fl"><div class="fg row"><div class="fg"><label>First Name</label><input id="f-fn" placeholder="Rahul" style="margin-top:4px"></div><div class="fg"><label>Last Name</label><input id="f-ln" placeholder="Sharma" style="margin-top:4px"></div></div><div class="fg"><label>Phone</label><input id="f-tel" placeholder="+91 98765 43210" style="margin-top:4px"></div><div class="fg"><label>Email</label><input id="f-em" type="email" placeholder="rahul@example.com" style="margin-top:4px"></div><div class="fg"><label>Company</label><input id="f-org" placeholder="Sahyog Medical" style="margin-top:4px"></div><div class="fg"><label>Website</label><input id="f-web" placeholder="https://example.com" style="margin-top:4px"></div></div>`,
-    build(){ const fn=v('f-fn'),ln=v('f-ln'); if(!fn&&!ln) return err('Naam daalo'); const tel=v('f-tel'),em=v('f-em'),org=v('f-org'),web=v('f-web'); return `BEGIN:VCARD\nVERSION:3.0\nN:${ln};${fn};;;\nFN:${fn} ${ln}\n${tel?'TEL:'+tel+'\n':''}${em?'EMAIL:'+em+'\n':''}${org?'ORG:'+org+'\n':''}${web?'URL:'+web+'\n':''}END:VCARD`; }
-  },
-  email:{
-    label:'Email', icon:'📧', tracked:false,
-    fields:`<div class="fl"><div class="fg"><label>To *</label><input id="f-eto" type="email" placeholder="recipient@example.com" style="margin-top:4px"></div><div class="fg"><label>Subject</label><input id="f-esub" placeholder="Hello!" style="margin-top:4px"></div><div class="fg"><label>Body</label><textarea id="f-ebody" rows="3" placeholder="Message..." style="margin-top:4px"></textarea></div></div>`,
-    build(){ const to=v('f-eto').trim(); if(!to) return err('Email daalo'); return `mailto:${to}?subject=${encodeURIComponent(v('f-esub'))}&body=${encodeURIComponent(v('f-ebody'))}`; }
-  },
-  sms:{
-    label:'SMS', icon:'💬', tracked:false,
-    fields:`<div class="fl"><div class="fg"><label>Phone *</label><input id="f-stel" placeholder="+91 98765 43210" style="margin-top:4px"></div><div class="fg"><label>Message</label><textarea id="f-smsg" rows="3" style="margin-top:4px"></textarea></div></div>`,
-    build(){ const t=v('f-stel').trim().replace(/\s+/g,''); if(!t) return err('Phone daalo'); return `sms:${t}${v('f-smsg')?'?body='+encodeURIComponent(v('f-smsg')):''}`; }
-  },
-  phone:{
-    label:'Phone', icon:'📞', tracked:false,
-    fields:`<div class="fl"><div class="fg"><label>Phone Number *</label><input id="f-phone" placeholder="+91 98765 43210" style="margin-top:4px"></div></div>`,
-    build(){ const t=v('f-phone').trim().replace(/\s+/g,''); if(!t) return err('Phone daalo'); return 'tel:'+t; }
-  },
-  wa:{
-    label:'WhatsApp', icon:'💚', tracked:false,
-    fields:`<div class="fl"><div class="fg"><label>WhatsApp Number * (with country code, no +)</label><input id="f-wa" placeholder="919876543210" style="margin-top:4px"></div><div class="fg"><label>Pre-filled Message</label><textarea id="f-wamsg" rows="3" style="margin-top:4px"></textarea></div></div>`,
-    build(){ const n=v('f-wa').trim().replace(/[^0-9]/g,''); if(!n) return err('Number daalo'); return `https://wa.me/${n}${v('f-wamsg')?'?text='+encodeURIComponent(v('f-wamsg')):''}`; }
-  },
-  upi:{
-    label:'UPI Pay', icon:'💳', tracked:false,
-    fields:`<div class="fl"><div class="fg"><label>UPI ID *</label><input id="f-upi" placeholder="yourname@upi" style="margin-top:4px"></div><div class="fg"><label>Payee Name</label><input id="f-uname" placeholder="Sahyog Medical" style="margin-top:4px"></div><div class="fg row"><div class="fg"><label>Amount (₹)</label><input id="f-uamt" type="number" min="0" step="0.01" placeholder="0.00" style="margin-top:4px"></div><div class="fg"><label>Note</label><input id="f-unote" placeholder="Payment for..." style="margin-top:4px"></div></div></div>`,
-    build(){ const id=v('f-upi').trim(); if(!id) return err('UPI ID daalo'); let u=`upi://pay?pa=${encodeURIComponent(id)}`; if(v('f-uname'))u+=`&pn=${encodeURIComponent(v('f-uname'))}`; if(v('f-uamt'))u+=`&am=${v('f-uamt')}`; if(v('f-unote'))u+=`&tn=${encodeURIComponent(v('f-unote'))}`; return u+'&cu=INR'; }
-  },
-  location:{
-    label:'Location', icon:'📍', tracked:false,
-    fields:`<div class="fl"><div class="fg row"><div class="fg"><label>Latitude *</label><input id="f-lat" type="number" step="any" placeholder="23.2599" style="margin-top:4px"></div><div class="fg"><label>Longitude *</label><input id="f-lon" type="number" step="any" placeholder="77.4126" style="margin-top:4px"></div></div><div class="fg"><label>Place Name</label><input id="f-place" placeholder="Sahyog Medical, Khilchipur" style="margin-top:4px"></div><button class="btn btn-ghost btn-sm" type="button" onclick="getMyLoc()" style="align-self:flex-start;margin-top:5px">📍 My Location</button></div>`,
-    build(){ const la=v('f-lat'),lo=v('f-lon'); if(!la||!lo) return err('Lat/lon daalo'); return `https://maps.google.com/maps?q=${la},${lo}${v('f-place')?'('+encodeURIComponent(v('f-place'))+')':''}`; }
-  },
-  event:{
-    label:'Event', icon:'📅', tracked:false,
-    fields:`<div class="fl"><div class="fg"><label>Event Title *</label><input id="f-et" placeholder="Annual Medical Camp" style="margin-top:4px"></div><div class="fg row"><div class="fg"><label>Start</label><input id="f-es" type="datetime-local" style="margin-top:4px"></div><div class="fg"><label>End</label><input id="f-ee" type="datetime-local" style="margin-top:4px"></div></div><div class="fg"><label>Location</label><input id="f-eloc" placeholder="City, Address" style="margin-top:4px"></div><div class="fg"><label>Description</label><textarea id="f-edesc" rows="3" style="margin-top:4px"></textarea></div></div>`,
-    build(){ const t=v('f-et').trim(); if(!t) return err('Title daalo'); const fmt=d=>d?d.replace(/[-:T]/g,'').replace(/\..*/,'')+'Z':''; return `BEGIN:VEVENT\nSUMMARY:${t}\n${fmt(v('f-es'))?'DTSTART:'+fmt(v('f-es'))+'\n':''}${fmt(v('f-ee'))?'DTEND:'+fmt(v('f-ee'))+'\n':''}${v('f-eloc')?'LOCATION:'+v('f-eloc')+'\n':''}${v('f-edesc')?'DESCRIPTION:'+v('f-edesc')+'\n':''}END:VEVENT`; }
-  },
-  number:{
-    label:'Number', icon:'🔢', tracked:false,
-    fields:`<div class="fl"><div class="fg"><label>Number *</label><input id="f-num" type="text" inputmode="numeric" placeholder="12345678" style="margin-top:4px;font-family:'DM Mono',monospace;font-size:16px"></div><div class="fg"><label>Label (optional)</label><input id="f-numlbl" placeholder="Order ID, Batch No..." style="margin-top:4px"></div></div>`,
-    build(){ const n=v('f-num').trim(); if(!n) return err('Number daalo'); return v('f-numlbl')?v('f-numlbl')+': '+n:n; }
-  },
-};
-
-const PAGE_META = {
-  create:     {t:'Create QR Code',     s:'Choose type → fill details → generate'},
-  history:    {t:'QR History',         s:'Locally saved QR codes'},
-  tracked:    {t:'Tracked QRs',        s:'Scans logged in Google Sheets'},
-  setup:      {t:'Tracking Setup',     s:'One-time configuration'},
-  bulk:       {t:'Bulk Generator',     s:'Multiple QR codes at once'},
-  scanner:    {t:'QR Scanner',         s:'Read QR code from image'},
-  guide:      {t:'User Guide',         s:'Setup aur usage guide'},
-  codepage:   {t:'Code.gs',            s:'Google Apps Script backend'},
-  workerpage: {t:'worker.js',          s:'Cloudflare Worker redirect engine'},
-};
-
-// ── INIT ──
-window.onload = () => {
-  loadSetupFields();
-  // Fix stored URL if https:// is missing
-  if (S.workerUrl && !S.workerUrl.startsWith('http')) {
-    S.workerUrl = 'https://' + S.workerUrl;
-    lsSet('qs_wurl', S.workerUrl);
-    document.getElementById('s-url').value = S.workerUrl;
-  }
-  updateConnUI();
-  setType('url', document.querySelector('.tb'));
-  renderHistory();
-  updateTC();
-  if (!S.workerUrl) document.getElementById('setup-warn').style.display = 'block';
-  // Load code displays
-  loadCodeDisplay('code-gs-data', 'code-gs-display');
-  loadCodeDisplay('worker-js-data', 'worker-js-display');
-};
-
-function loadCodeDisplay(dataId, displayId) {
-  const data = document.getElementById(dataId);
-  const display = document.getElementById(displayId);
-  if (data && display) display.textContent = data.textContent;
-}
-
-// ── NAVIGATION ──
-function go(page, btn) {
-  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
-  const el = document.getElementById('p-' + page);
-  if (el) el.classList.add('active');
-  if (btn) btn.classList.add('on');
-  const meta = PAGE_META[page] || {t:page, s:''};
-  document.getElementById('tb-t').textContent = meta.t;
-  document.getElementById('tb-s').textContent = meta.s;
-  if (page === 'history')  renderHistory();
-  if (page === 'tracked')  loadTracked();
-}
-
-// ── TYPE SWITCHING ──
-function setType(type, btn) {
-  S.curType = type;
-  document.querySelectorAll('.tb').forEach(b => b.classList.remove('on'));
-  if (btn) btn.classList.add('on');
-  const t = TYPES[type];
-  document.getElementById('form-title').textContent = t.icon + ' ' + t.label;
-  document.getElementById('type-form').innerHTML = t.fields;
-  document.getElementById('qr-out').style.display = 'none';
-}
-
-// ── GENERATE ──
-function doGenerate() {
-  const t = TYPES[S.curType];
-  const content = t.build();
-  if (!content) return;
-
-  const size  = parseInt(document.getElementById('qr-size').value);
-  const fg    = document.getElementById('fg-c').value;
-  const bg    = document.getElementById('bg-c').value;
-  const label = document.getElementById('qr-lbl').value.trim();
-  const camp  = document.getElementById('qr-camp').value.trim();
-
-  let qrText = content, tracked = false, trackId = '', trackUrl = '';
-
-  if (t.tracked && S.workerUrl) {
-    trackId  = rndId();
-    trackUrl = S.workerUrl.replace(/\/+$/, '') + '/r/' + encodeURIComponent(trackId);
-    qrText   = trackUrl;
-    tracked  = true;
-  }
-  S.curId = trackId;
-  S.curContent = content;
-
-  // Render QR
-  document.getElementById('qr-canvas').innerHTML = '';
-  document.getElementById('qr-out').style.display = 'none';
-  new QRCode(document.getElementById('qr-canvas'), {
-    text: qrText, width: Math.min(size, 300), height: Math.min(size, 300),
-    colorDark: fg, colorLight: bg, correctLevel: QRCode.CorrectLevel[S.ecc]
-  });
-
-  // Update result panel
-  document.getElementById('r-content').textContent = content.length > 100 ? content.slice(0, 100) + '…' : content;
-  const tw = document.getElementById('r-track-wrap');
-  if (tracked) { tw.style.display = 'block'; document.getElementById('r-turl').textContent = trackUrl; }
-  else tw.style.display = 'none';
-  document.getElementById('r-saved').textContent = '';
-  document.getElementById('r-tags').innerHTML =
-    `<span class="tag">${t.icon} ${t.label}</span>` +
-    (camp ? `<span class="tag">📁 ${esc(camp)}</span>` : '') +
-    (tracked ? '<span class="tag" style="color:var(--green)">⬡ Tracked</span>' : '');
-  document.getElementById('qr-out').style.display = 'block';
-
-  // Save history
-  saveHist({ id: trackId || rndId(), type: S.curType, typeLabel: t.label, content,
-    label: label || t.label, camp, tracked, trackUrl: tracked ? trackUrl : '', fg, bg, size, ts: Date.now() });
-
-  // Save to worker/sheets
-  if (tracked) {
-    apiPost({ action: 'create', id: trackId, url: content, label: label || '', campaign: camp || '' })
-      .then(d => {
-        if (d && d.success) {
-          document.getElementById('r-saved').textContent = '✓ Saved to Google Sheets';
-          toast('QR created & saved!', 'ok');
-          updateTC();
-        } else {
-          document.getElementById('r-saved').textContent = '⚠ Saved failed — check Worker URL in Setup';
-          toast('Save failed — Setup tab check karo', 'err');
-        }
-      })
-      .catch(e => {
-        document.getElementById('r-saved').textContent = '⚠ Network error: ' + e.message;
-        toast('Save failed: ' + e.message, 'err');
-      });
-  } else {
-    toast('QR generated!', 'ok');
-  }
-
-  document.getElementById('qr-out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  setTimeout(refreshLogoOverlay, 150);
-}
-
-function resetCreate() {
-  document.getElementById('qr-out').style.display = 'none';
-  document.querySelectorAll('#type-form input,#type-form textarea,#type-form select').forEach(el => { if (el.type !== 'checkbox') el.value = ''; });
-  document.getElementById('qr-lbl').value = '';
-}
-
-// ── DOWNLOAD ──
-function getCanvas(size) {
-  const src = document.querySelector('#qr-canvas canvas');
-  if (!src) return null;
-  const pad = Math.round(size * 0.06);
-  const total = size + pad * 2;
-  const bg = document.getElementById('bg-c').value || '#ffffff';
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = total;
-  const ctx = cv.getContext('2d');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, total, total);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(src, pad, pad, size, size);
-  if (LOGO.img) drawLogo(ctx, total);
-  return cv;
-}
-
-function dlPNG() {
-  const size = parseInt(document.getElementById('qr-size').value);
-  const cv = getCanvas(size);
-  if (!cv) return toast('Generate karo pehle', 'err');
-  dl(cv.toDataURL('image/png'), `qr-${S.curType}-${Date.now()}.png`);
-}
-
-function dlSVG() {
-  const size = parseInt(document.getElementById('qr-size').value);
-  const cv = getCanvas(size);
-  if (!cv) return toast('Generate karo pehle', 'err');
-  const d = cv.toDataURL('image/png');
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><image href="${d}" width="${size}" height="${size}"/></svg>`;
-  const blob = new Blob([svg], {type:'image/svg+xml'});
-  dl(URL.createObjectURL(blob), `qr-${S.curType}-${Date.now()}.svg`);
-}
-
-function dlHiRes() {
-  const size = parseInt(document.getElementById('qr-size').value);
-  const cv = getCanvas(size);
-  if (!cv) return toast('Generate karo pehle', 'err');
-  dl(cv.toDataURL('image/png'), `qr-hires-${size}px-${Date.now()}.png`);
-  toast(`${size}px PNG downloaded`, 'ok');
-}
-
-function dl(href, name) {
-  const a = document.createElement('a');
-  a.href = href; a.download = name; a.click();
-}
-
-// ── LOGO ──
-function handleLogoDrop(e) {
-  e.preventDefault();
-  document.getElementById('logo-drop').style.borderColor = '';
-  if (e.dataTransfer.files[0]) handleLogoFile(e.dataTransfer.files[0]);
-}
-
-function handleLogoFile(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = new Image();
-    img.onload = () => {
-      LOGO.img = img;
-      document.getElementById('logo-prev-img').src = e.target.result;
-      document.getElementById('logo-prev-name').textContent = '✓ ' + file.name;
-      document.getElementById('logo-prev-wrap').style.display = 'block';
-      document.getElementById('logo-empty').style.display = 'none';
-      document.getElementById('logo-drop').classList.add('has');
-      document.getElementById('logo-controls').style.display = 'block';
-      refreshLogoOverlay();
-      toast('Logo loaded!', 'ok');
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function removeLogo() {
-  LOGO.img = null;
-  document.getElementById('logo-prev-wrap').style.display = 'none';
-  document.getElementById('logo-empty').style.display = 'block';
-  document.getElementById('logo-drop').classList.remove('has');
-  document.getElementById('logo-controls').style.display = 'none';
-  document.getElementById('logo-file').value = '';
-  const old = document.getElementById('logo-overlay');
-  if (old) old.remove();
-  toast('Logo removed');
-}
-
-function setLP(pos, btn) {
-  LOGO.pos = pos;
-  document.querySelectorAll('.lp').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
-  refreshLogoOverlay();
-}
-
-function drawLogo(ctx, size) {
-  if (!LOGO.img) return;
-  const pct = parseInt(document.getElementById('logo-sz').value) / 100;
-  const lw = Math.round(size * pct);
-  const lh = Math.round(lw * LOGO.img.height / LOGO.img.width);
-  const pad = Math.round(size * 0.025);
-  const pos = {
-    tl:{x:pad,y:pad}, tc:{x:(size-lw)/2,y:pad}, tr:{x:size-lw-pad,y:pad},
-    ml:{x:pad,y:(size-lh)/2}, mc:{x:(size-lw)/2,y:(size-lh)/2}, mr:{x:size-lw-pad,y:(size-lh)/2},
-    bl:{x:pad,y:size-lh-pad}, bc:{x:(size-lw)/2,y:size-lh-pad}, br:{x:size-lw-pad,y:size-lh-pad}
-  };
-  const {x,y} = pos[LOGO.pos] || pos.mc;
-  if (document.getElementById('logo-bg').checked) {
-    const bp = Math.round(size * 0.018), r = Math.round(size * 0.012);
-    const rx = x-bp, ry = y-bp, rw = lw+bp*2, rh = lh+bp*2;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(rx+r, ry);
-    ctx.lineTo(rx+rw-r, ry); ctx.arcTo(rx+rw, ry, rx+rw, ry+r, r);
-    ctx.lineTo(rx+rw, ry+rh-r); ctx.arcTo(rx+rw, ry+rh, rx+rw-r, ry+rh, r);
-    ctx.lineTo(rx+r, ry+rh); ctx.arcTo(rx, ry+rh, rx, ry+rh-r, r);
-    ctx.lineTo(rx, ry+r); ctx.arcTo(rx, ry, rx+r, ry, r);
-    ctx.closePath();
-    ctx.fill();
-  }
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(LOGO.img, x, y, lw, lh);
-}
-
-function refreshLogoOverlay() {
-  const old = document.getElementById('logo-overlay');
-  if (old) old.remove();
-  const qrBox = document.getElementById('qr-box');
-  const src = qrBox.querySelector('canvas');
-  if (!src || !LOGO.img) return;
-  const sz = src.offsetWidth || src.width;
-  const ov = document.createElement('canvas');
-  ov.id = 'logo-overlay';
-  ov.width = ov.height = sz;
-  ov.style.cssText = `position:absolute;top:12px;left:12px;pointer-events:none;border-radius:4px`;
-  drawLogo(ov.getContext('2d'), sz);
-  qrBox.appendChild(ov);
-}
-
-// ── STYLE CONTROLS ──
-function syncC(side) { document.getElementById(side+'-h').value = document.getElementById(side+'-c').value; }
-function syncH(side) { const v = document.getElementById(side+'-h').value; if(/^#[0-9a-fA-F]{6}$/.test(v)) document.getElementById(side+'-c').value = v; }
-function setECC(lv, btn) { S.ecc = lv; document.querySelectorAll('.eb').forEach(b => b.classList.remove('on')); btn.classList.add('on'); }
-function setPreset(fg, bg) {
-  document.getElementById('fg-c').value = fg; document.getElementById('fg-h').value = fg;
-  document.getElementById('bg-c').value = bg; document.getElementById('bg-h').value = bg;
-}
-function getMyLoc() {
-  if (!navigator.geolocation) return toast('Geolocation supported nahi', 'err');
-  navigator.geolocation.getCurrentPosition(p => {
-    document.getElementById('f-lat').value = p.coords.latitude.toFixed(6);
-    document.getElementById('f-lon').value = p.coords.longitude.toFixed(6);
-    toast('Location captured!', 'ok');
-  }, () => toast('Location denied', 'err'));
-}
-
-// ── URL SHORTENER (via own Worker) ──
-async function shortenUrl() {
-  const input = document.getElementById('f-url');
-  if (!input) return;
-  const url = input.value.trim();
-  if (!url) return toast('Pehle URL daalo', 'err');
-  try { new URL(url); } catch { return toast('Valid URL daalo (https:// se)', 'err'); }
-
-  if (!S.workerUrl) return toast('Pehle Setup tab mein Worker URL daalo', 'err');
-
-  const btn = document.getElementById('shorten-btn');
-  const status = document.getElementById('shorten-status');
-  btn.disabled = true;
-  btn.textContent = '⏳ Shortening…';
-  status.textContent = '';
-  document.getElementById('shorten-result').style.display = 'none';
-
-  try {
-    const base = S.workerUrl.replace(/\/+$/, '');
-    const id = rndId();
-    const label = document.getElementById('qr-lbl')?.value?.trim() || 'Short Link';
-    // Use the existing /api/create — already deployed, already CORS-safe.
-    // This is the exact same call that tracked QR generation uses internally.
-    await apiPost({ action: 'create', id, url, label, campaign: 'shortener' });
-    const short = `${base}/r/${id}`;
-    document.getElementById('shorten-url-val').textContent = short;
-    document.getElementById('shorten-result').style.display = 'block';
-    status.textContent = '';
-    toast('Short link ready! ✂', 'ok');
-  } catch (e) {
-    status.style.color = 'var(--red)';
-    status.textContent = '⚠ Failed: ' + e.message;
-    toast('Shortening failed: ' + e.message, 'err');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = '✂ Shorten URL';
-  }
-}
-
-function useShortened() {
-  const short = document.getElementById('shorten-url-val')?.textContent?.trim();
-  if (!short) return;
-  const input = document.getElementById('f-url');
-  if (input) { input.value = short; input.dispatchEvent(new Event('input')); }
-  document.getElementById('shorten-result').style.display = 'none';
-  toast('Shortened URL use ho raha hai!', 'ok');
-}
-
-function clearShortened() {
-  const r = document.getElementById('shorten-result');
-  if (r) r.style.display = 'none';
-  const s = document.getElementById('shorten-status');
-  if (s) s.textContent = '';
-}
-
-// ── HISTORY ──
-function saveHist(item) {
-  S.history.unshift(item);
-  if (S.history.length > 50) S.history = S.history.slice(0, 50);
-  lsSet('qs_hist', JSON.stringify(S.history));
-}
-
-function renderHistory(items) {
-  items = items || S.history;
-  const b = document.getElementById('hist-body');
-  if (!items.length) { b.innerHTML = '<div class="empty">Koi QR nahi — Create tab se banao!</div>'; return; }
-  b.innerHTML = items.map(h => {
-    const qrText = h.tracked && h.trackUrl ? h.trackUrl : h.content;
-    const thumbUrl = `https://api.qrserver.com/v1/create-qr-code/?size=50x50&color=${h.fg.replace('#','')}&bgcolor=${h.bg.replace('#','')}&data=${encodeURIComponent(qrText)}`;
-    return `<div class="hi">
-      <div class="hi-thumb"><img src="${thumbUrl}" loading="lazy"></div>
-      <div class="hi-info">
-        <div class="hi-lbl">${esc(h.label || h.type)}</div>
-        <div class="hi-type">${TYPES[h.type]?.icon||''} ${esc(h.typeLabel||h.type)} ${h.camp?`<span class="bdg bp" style="font-size:10px">${esc(h.camp)}</span>`:''} ${h.tracked?'<span class="bdg bg" style="font-size:10px">⬡ tracked</span>':''}</div>
-        <div class="hi-val">${esc(h.content.length>60?h.content.slice(0,60)+'…':h.content)}</div>
-      </div>
-      <div class="hi-acts">
-        <button class="btn btn-ghost btn-xs" onclick="reDownload('${esc(qrText)}','${h.fg}','${h.bg}',${h.size||300})">↓ QR</button>
-        ${h.tracked?`<button class="btn btn-ghost btn-xs" onclick="openStats('${esc(h.id)}','${esc(h.label||h.id)}')">📊</button>`:''}
-        ${h.tracked?`<button class="btn btn-ghost btn-xs" onclick="openEdit('${esc(h.id)}','${esc(h.content)}','${esc(h.label||'')}')">✎</button>`:''}
-      </div>
-    </div>`;
-  }).join('');
-}
-
-function filterHistory() {
-  const q = document.getElementById('hist-search').value.toLowerCase();
-  renderHistory(q ? S.history.filter(h => (h.label+h.content+h.type+(h.camp||'')).toLowerCase().includes(q)) : S.history);
-}
-
-function clearHistory() {
-  if (!confirm('Clear all history?')) return;
-  S.history = []; lsSet('qs_hist', '[]'); renderHistory();
-}
-
-function reDownload(qrText, fg, bg, size) {
-  const tmp = document.createElement('div');
-  tmp.style.cssText = 'position:absolute;left:-9999px;top:0';
-  document.body.appendChild(tmp);
-  new QRCode(tmp, { text: qrText, width: size, height: size, colorDark: fg, colorLight: bg, correctLevel: QRCode.CorrectLevel.M });
-  setTimeout(() => {
-    const src = tmp.querySelector('canvas');
-    if (src) {
-      const pad = Math.round(size * 0.06), total = size + pad * 2;
-      const out = document.createElement('canvas'); out.width = out.height = total;
-      const ctx = out.getContext('2d');
-      ctx.fillStyle = bg || '#ffffff'; ctx.fillRect(0, 0, total, total);
-      ctx.imageSmoothingEnabled = false; ctx.drawImage(src, pad, pad, size, size);
-      dl(out.toDataURL('image/png'), `qr-${Date.now()}.png`);
-    }
-    document.body.removeChild(tmp);
-  }, 300);
-}
-
-// ── TRACKED ──
-async function loadTracked() {
-  const b = document.getElementById('tracked-body');
-  if (!S.workerUrl) { b.innerHTML = '<div class="empty">Setup tab mein Worker URL daalo pehle</div>'; return; }
-  b.innerHTML = '<div class="loading">Loading…</div>';
-  try {
-    const d = await apiPost({ action: 'list' });
-    const qrs = d.qrs || [];
-    updateTC(qrs.length);
-    if (!qrs.length) { b.innerHTML = '<div class="empty">Koi tracked QR nahi mila</div>'; return; }
-    b.innerHTML = qrs.map(q => `
-      <div class="hi">
-        <div class="hi-thumb"><img src="https://api.qrserver.com/v1/create-qr-code/?size=50x50&data=${encodeURIComponent(S.workerUrl.replace(/\/+$/,'')+'/r/'+q.id)}" loading="lazy"></div>
-        <div class="hi-info">
-          <div class="hi-lbl">${esc(q.label||q.id)}</div>
-          <div class="hi-type">🔗 URL ${q.campaign?`<span class="bdg bp" style="font-size:10px">${esc(q.campaign)}</span>`:''}</div>
-          <div class="hi-val">${esc(q.url)}</div>
-        </div>
-        <div class="hi-acts">
-          <button class="btn btn-ghost btn-xs" onclick="openStats('${esc(q.id)}','${esc(q.label||q.id)}')">📊 Stats</button>
-          <button class="btn btn-ghost btn-xs" onclick="openEdit('${esc(q.id)}','${esc(q.url)}','${esc(q.label||'')}')">✎ Edit</button>
-        </div>
-      </div>`).join('');
-  } catch(e) { b.innerHTML = `<div class="empty" style="color:var(--red)">Error: ${esc(e.message)}</div>`; }
-}
-
-function updateTC(n) {
-  if (n === undefined) n = S.history.filter(h => h.tracked).length;
-  document.getElementById('tc').textContent = n;
-}
-
-// ── STATS MODAL ──
-async function openStats(id, label) {
-  document.getElementById('sm-t').textContent = label;
-  document.getElementById('sm-s').textContent = 'ID: ' + id;
-  document.getElementById('sm-body').innerHTML = '<div class="loading">Loading…</div>';
-  openModal('stats-ov');
-  try {
-    const d = await apiPost({ action: 'getStats', id });
-    const rows = d.stats?.rows || [], total = d.stats?.total || 0;
-    const devs={}, oss={}, brs={}, ctrs={};
-    rows.forEach(r => { cnt(devs,r.device||'?'); cnt(oss,r.os||'?'); cnt(brs,r.browser||'?'); if(r.country) cnt(ctrs,r.country); });
-
-    let html = `<div class="srow">
-      <div class="sc"><div class="sc-n" style="color:var(--blue)">${total}</div><div class="sc-l">Total Scans</div></div>
-      <div class="sc"><div class="sc-n" style="color:var(--green)">${devs['mobile']||0}</div><div class="sc-l">Mobile</div></div>
-      <div class="sc"><div class="sc-n" style="color:var(--amber)">${Object.keys(ctrs).length}</div><div class="sc-l">Countries</div></div>
-    </div>`;
-
-    if(Object.keys(devs).length) html += `<div style="font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Device</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">${topN(devs,5).map(([n,c])=>`<span class="bdg bb">${esc(n)}: ${c}</span>`).join('')}</div>`;
-    if(Object.keys(ctrs).length) html += `<div style="font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Countries</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">${topN(ctrs,6).map(([n,c])=>`<span class="bdg bg">${esc(n)}: ${c}</span>`).join('')}</div>`;
-    if(Object.keys(brs).length) html += `<div style="font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Browser</div><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px">${topN(brs,5).map(([n,c])=>`<span class="bdg bp">${esc(n)}: ${c}</span>`).join('')}</div>`;
-
-    if (rows.length) {
-      html += `<div style="font-size:10px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Recent Scans</div>
-      <div style="overflow-x:auto"><table>
-        <thead><tr><th>Time</th><th>Device</th><th>OS</th><th>Browser</th><th>Location</th></tr></thead>
-        <tbody>${rows.slice(0,20).map(r=>`<tr>
-          <td style="font-family:'DM Mono',monospace;font-size:11px;white-space:nowrap">${esc(r.timestamp)}</td>
-          <td><span class="bdg ${r.device==='mobile'?'bg':r.device==='tablet'?'ba':'bb'}">${esc(r.device||'?')}</span></td>
-          <td style="color:var(--ink2)">${esc(r.os||'—')}</td>
-          <td style="color:var(--ink2)">${esc(r.browser||'—')}</td>
-          <td>${r.city?esc(r.city)+', ':''}<span style="color:var(--ink3)">${esc(r.country||'—')}</span></td>
-        </tr>`).join('')}</tbody>
-      </table></div>`;
-    } else {
-      html += '<div class="empty">No scans yet</div>';
-    }
-    document.getElementById('sm-body').innerHTML = html;
-  } catch(e) { document.getElementById('sm-body').innerHTML = `<div class="empty" style="color:var(--red)">${esc(e.message)}</div>`; }
-}
-
-// ── EDIT MODAL ──
-function openEdit(id, url, label) {
-  document.getElementById('edit-id').value = id;
-  document.getElementById('edit-id-show').value = id;
-  document.getElementById('edit-url').value = url;
-  document.getElementById('edit-lbl').value = label;
-  openModal('edit-ov');
-}
-
-async function doEditSave() {
-  const id = document.getElementById('edit-id').value;
-  const url = document.getElementById('edit-url').value.trim();
-  const label = document.getElementById('edit-lbl').value.trim();
-  if (!url) return toast('URL daalo', 'err');
-  try { new URL(url); } catch { return toast('Valid URL daalo', 'err'); }
-  const btn = document.getElementById('edit-save-btn');
-  btn.disabled = true; btn.textContent = 'Saving…';
-  try {
-    await apiPost({ action: 'update', id, url, label });
-    toast('URL updated! Same QR, naya destination ✓', 'ok');
-    closeModal('edit-ov');
-    loadTracked();
-  } catch(e) { toast('Update failed: ' + e.message, 'err'); }
-  finally { btn.disabled = false; btn.textContent = 'Save Changes'; }
-}
-
-// ── BULK ──
-function updateBulkCnt() {
-  const n = document.getElementById('bulk-input').value.split('\n').filter(l=>l.trim()).length;
-  document.getElementById('bulk-cnt').textContent = `(${n} lines)`;
-}
-
-function doBulk() {
-  const lines = document.getElementById('bulk-input').value.split('\n').filter(l=>l.trim());
-  if (!lines.length) return toast('Items daalo pehle', 'err');
-  const type = document.getElementById('bulk-type').value;
-  const size = parseInt(document.getElementById('bulk-sz').value);
-  const fg = document.getElementById('bulk-fg').value;
-  const bg = document.getElementById('bulk-bg').value;
-
-  document.getElementById('bulk-out').style.display = 'block';
-  document.getElementById('bulk-out-t').textContent = `${lines.length} QR Codes`;
-  const grid = document.getElementById('bulk-grid');
-  grid.innerHTML = '';
-
-  lines.forEach((line, i) => {
-    let content = line.trim();
-    if (type === 'url') { try { new URL(content); } catch { content = 'https://' + content; } }
-    if (type === 'phone') content = 'tel:' + content.replace(/\s+/g,'');
-
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'background:var(--s2);border:1px solid var(--bd);border-radius:10px;padding:11px;text-align:center';
-    const qDiv = document.createElement('div');
-    qDiv.style.cssText = 'background:#fff;padding:7px;border-radius:6px;display:inline-block;margin-bottom:7px';
-    wrap.appendChild(qDiv);
-    const lbl = document.createElement('div');
-    lbl.style.cssText = 'font-size:10px;color:var(--ink2);word-break:break-all;margin-bottom:7px;font-family:"DM Mono",monospace';
-    lbl.textContent = content.length > 28 ? content.slice(0,28)+'…' : content;
-    wrap.appendChild(lbl);
-    const dlBtn = document.createElement('button');
-    dlBtn.className = 'btn btn-ghost btn-xs'; dlBtn.textContent = '↓ Download'; dlBtn.style.width = '100%';
-    wrap.appendChild(dlBtn);
-    grid.appendChild(wrap);
-
-    setTimeout(() => {
-      new QRCode(qDiv, { text: content, width: Math.min(size,200), height: Math.min(size,200), colorDark: fg, colorLight: bg, correctLevel: QRCode.CorrectLevel.M });
-      setTimeout(() => {
-        const cv = qDiv.querySelector('canvas');
-        if (cv) dlBtn.onclick = () => dl(cv.toDataURL(), `qr-${i+1}.png`);
-      }, 400);
-    }, i * 80);
-  });
-}
-
-function dlAllBulk() {
-  document.querySelectorAll('#bulk-grid canvas').forEach((cv, i) => {
-    setTimeout(() => dl(cv.toDataURL(), `qr-bulk-${i+1}.png`), i * 180);
-  });
-  toast(`Downloading all QR codes…`, 'ok');
-}
-
-// ── SCANNER ──
-function handleScanDrop(e) {
-  e.preventDefault();
-  document.getElementById('scan-drop').style.borderColor = '';
-  if (e.dataTransfer.files[0]) scanQR(e.dataTransfer.files[0]);
-}
-
-function scanQR(file) {
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = new Image();
-    img.onload = () => {
-      const cv = document.createElement('canvas');
-      cv.width = img.width; cv.height = img.height;
-      cv.getContext('2d').drawImage(img, 0, 0);
-      const imgData = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height);
-      const code = jsQR(imgData.data, imgData.width, imgData.height);
-      const res = document.getElementById('scan-result');
-      const acts = document.getElementById('scan-actions');
-      if (code) {
-        res.style.display = 'block';
-        document.getElementById('scan-text').textContent = code.data;
-        acts.innerHTML = '';
-        const d = code.data;
-        if (d.startsWith('http')) {
-          acts.innerHTML = `<a href="${esc(d)}" target="_blank" class="btn btn-blue btn-sm">Open URL ↗</a><button class="btn btn-ghost btn-sm" onclick="copyEl('scan-text')">⎘ Copy</button>`;
-        } else if (d.startsWith('tel:')) {
-          acts.innerHTML = `<a href="${esc(d)}" class="btn btn-green btn-sm">📞 Call</a><button class="btn btn-ghost btn-sm" onclick="copyEl('scan-text')">⎘ Copy</button>`;
-        } else if (d.startsWith('mailto:')) {
-          acts.innerHTML = `<a href="${esc(d)}" class="btn btn-blue btn-sm">📧 Open Email</a><button class="btn btn-ghost btn-sm" onclick="copyEl('scan-text')">⎘ Copy</button>`;
-        } else if (d.startsWith('upi://')) {
-          acts.innerHTML = `<a href="${esc(d)}" class="btn btn-green btn-sm">💳 Open UPI</a><button class="btn btn-ghost btn-sm" onclick="copyEl('scan-text')">⎘ Copy</button>`;
-        } else {
-          acts.innerHTML = `<button class="btn btn-ghost btn-sm" onclick="copyEl('scan-text')">⎘ Copy Text</button>`;
-        }
-        toast('QR decoded!', 'ok');
-      } else {
-        res.style.display = 'none';
-        toast('QR code nahi mila image mein', 'err');
-      }
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-// ── SETUP ──
-function loadSetupFields() {
-  if (S.workerUrl) document.getElementById('s-url').value = S.workerUrl;
-  if (S.sheetId)   document.getElementById('s-sid').value = S.sheetId;
-  if (S.org)       document.getElementById('s-org').value = S.org;
-}
-
-function saveSetup() {
-  let wurl = document.getElementById('s-url').value.trim();
-  // Auto-add https:// if missing
-  if (wurl && !wurl.startsWith('http://') && !wurl.startsWith('https://')) {
-    wurl = 'https://' + wurl;
-    document.getElementById('s-url').value = wurl;
-  }
-  S.workerUrl = wurl;
-  S.sheetId   = document.getElementById('s-sid').value.trim();
-  S.org       = document.getElementById('s-org').value.trim();
-  lsSet('qs_wurl', S.workerUrl); lsSet('qs_sid', S.sheetId); lsSet('qs_org', S.org);
-  updateConnUI();
-  if (S.workerUrl) document.getElementById('setup-warn').style.display = 'none';
-}
-
-function updateConnUI() {
-  const btn = document.getElementById('conn-btn');
-  if (S.workerUrl) { btn.className = 'conn ok'; btn.textContent = '✓ Worker connected'; }
-  else             { btn.className = 'conn warn'; btn.textContent = '⚠ Worker not connected'; }
-}
-
-async function testConn() {
-  const el = document.getElementById('test-res');
-  if (!S.workerUrl) return (el.innerHTML = '<span style="color:var(--red)">URL daalo pehle</span>');
-  el.innerHTML = '<span style="color:var(--ink3)">Testing…</span>';
-  try {
-    await fetch(S.workerUrl.replace(/\/+$/,'') + '/health', { mode: 'no-cors' });
-    el.innerHTML = '<span style="color:var(--green)">✓ Reachable! Phone se QR scan karke confirm karo.</span>';
-  } catch(e) {
-    el.innerHTML = '<span style="color:var(--red)">Unreachable — URL check karo</span>';
-  }
-}
-
-// ── API ──
-async function apiPost(payload) {
-  if (!S.workerUrl) throw new Error('Worker URL not set');
-  const base = S.workerUrl.replace(/\/+$/, '');
-  if (['create','update'].includes(payload.action)) {
-    const resp = await fetch(`${base}/api/${payload.action}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    try {
-      const data = await resp.json();
-      return data;
-    } catch(_) {
-      return { success: resp.ok };
-    }
-  }
-  if (payload.action === 'list') {
-    const r = await fetch(`${base}/api/list`);
-    return r.json();
-  }
-  if (payload.action === 'getStats') {
-    const r = await fetch(`${base}/api/stats/${encodeURIComponent(payload.id)}`);
-    return r.json();
-  }
-  return { success: false, error: 'Unknown action' };
-}
-
-// ── CODE COPY ──
-function copyCode(dataId) {
-  const el = document.getElementById(dataId);
-  if (!el) return toast('Code not found', 'err');
-  const text = el.textContent;
-  navigator.clipboard.writeText(text).then(() => toast('Code copied!', 'ok')).catch(() => {
-    const t = document.createElement('textarea');
-    t.value = text; document.body.appendChild(t); t.select();
-    document.execCommand('copy'); document.body.removeChild(t);
-    toast('Copied!', 'ok');
-  });
-}
-
-// ── MODALS ──
-function openModal(id)  { document.getElementById(id).classList.add('on'); }
-function closeModal(id) { document.getElementById(id).classList.remove('on'); }
-
-// ── HELPERS ──
-function copyEl(id) {
-  const txt = document.getElementById(id).textContent;
-  navigator.clipboard.writeText(txt).catch(() => {
-    const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t);
-  });
-  toast('Copied!', 'ok');
-}
-function rndId()  { return Math.random().toString(36).slice(2, 9); }
-function esc(s)   { return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function v(id)    { const el = document.getElementById(id); return el ? el.value : ''; }
-function ls(k)    { try { return localStorage.getItem(k) || ''; } catch { return ''; } }
-function lsSet(k,val) { try { localStorage.setItem(k,val); } catch {} }
-function cnt(o,k) { o[k] = (o[k]||0)+1; }
-function topN(o,n){ return Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,n); }
-function err(msg) { toast(msg, 'err'); return null; }
-
-let toastT;
-function toast(msg, type='') {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.className = 'on' + (type?' '+type:'');
-  clearTimeout(toastT);
-  toastT = setTimeout(() => el.className = '', 2800);
-}
-</script>
-
-<!-- CODE DATA — type="text/plain" prevents browser execution and HTML parsing -->
-<script type="text/plain" id="code-gs-data">
-// =====================================================
-// QR Studio — Google Apps Script (v3.0)
-// © 2025 Vedang Soni · All rights reserved
-// smsvedang.github.io/qr-studio
-// =====================================================
-
-const SHEET_ID    = 'APNI_SHEET_ID_YAHAN';  // Line 9 — apna Sheet ID yahan daalo
-const SHEET_SCANS = 'Scans';
-const SHEET_QRS   = 'QR_Codes';
-
-function doGet(e) {
-  const action = e.parameter.action, id = e.parameter.id;
-  const cb = e.parameter.callback, pl = e.parameter.payload;
-
-  // JSONP for dashboard
-  if (cb && pl) {
-    try {
-      const req = JSON.parse(decodeURIComponent(pl));
-      let res = {};
-      if (req.action === 'list')     res = { success: true, qrs: listQRs() };
-      if (req.action === 'getStats') res = { success: true, stats: getStats(req.id) };
-      return ContentService.createTextOutput(cb+'('+JSON.stringify(res)+')').setMimeType(ContentService.MimeType.JAVASCRIPT);
-    } catch(e) {
-      return ContentService.createTextOutput(cb+'({"success":false})').setMimeType(ContentService.MimeType.JAVASCRIPT);
-    }
-  }
-
-  if (action === 'getUrl' && id) {
-    const url = getFinalUrl(id);
-    return ContentService.createTextOutput(JSON.stringify({ success: !!url, url: url || null })).setMimeType(ContentService.MimeType.JSON);
-  }
-  if (action === 'list') {
-    return ContentService.createTextOutput(JSON.stringify({ success: true, qrs: listQRs() })).setMimeType(ContentService.MimeType.JSON);
-  }
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', version: '3.0' })).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  try {
-    const d = JSON.parse(e.postData.contents);
-    if (d.action === 'logScan') { logScan(d.id,d.ip,d.ua,d.device,d.os,d.browser,d.city||'',d.region||'',d.country||''); return jsonResp({success:true}); }
-    if (d.action === 'create')  { saveQR(d.id,d.url,d.label||'',d.campaign||''); return jsonResp({success:true}); }
-    if (d.action === 'update')  { updateQR(d.id,d.url,d.label); return jsonResp({success:true}); }
-    if (d.action === 'list')    return jsonResp({success:true, qrs:listQRs()});
-    if (d.action === 'getStats') return jsonResp({success:true, stats:getStats(d.id)});
-    return jsonResp({success:false, error:'Unknown action'});
-  } catch(e) { return jsonResp({success:false, error:e.toString()}); }
-}
-
-function getFinalUrl(id) {
-  const sheet = getOrCreate(SHEET_QRS,['ID','Final URL','Label','Campaign','Created At','Active','Scan Count']);
-  const data = sheet.getDataRange().getValues();
-  for (var i=1; i<data.length; i++) { if (String(data[i][0])===String(id) && data[i][5]!==false) return String(data[i][1]); }
-  return null;
-}
-
-function logScan(id,ip,ua,device,os,browser,city,region,country) {
-  const sheet = getOrCreate(SHEET_SCANS,['Timestamp','QR ID','IP','Device','OS','Browser','City','Region','Country','User Agent']);
-  var ts = Utilities.formatDate(new Date(),'Asia/Kolkata','yyyy-MM-dd HH:mm:ss');
-  sheet.appendRow([ts,id,ip,device,os,browser,city,region,country,(ua||'').substring(0,200)]);
-  try {
-    var qs = getOrCreate(SHEET_QRS,[]);
-    var qd = qs.getDataRange().getValues();
-    for (var i=1; i<qd.length; i++) { if (String(qd[i][0])===String(id)) { qs.getRange(i+1,7).setValue((parseInt(qd[i][6])||0)+1); break; } }
-  } catch(_) {}
-}
-
-function saveQR(id,url,label,campaign) {
-  const sheet = getOrCreate(SHEET_QRS,['ID','Final URL','Label','Campaign','Created At','Active','Scan Count']);
-  const data = sheet.getDataRange().getValues();
-  for (var i=1; i<data.length; i++) { if (String(data[i][0])===String(id)) { sheet.getRange(i+1,2).setValue(url); sheet.getRange(i+1,3).setValue(label); sheet.getRange(i+1,4).setValue(campaign); return; } }
-  var ts = Utilities.formatDate(new Date(),'Asia/Kolkata','yyyy-MM-dd HH:mm:ss');
-  sheet.appendRow([id,url,label,campaign,ts,true,0]);
-}
-
-function updateQR(id,url,label) {
-  const sheet = getOrCreate(SHEET_QRS,[]);
-  const data = sheet.getDataRange().getValues();
-  for (var i=1; i<data.length; i++) { if (String(data[i][0])===String(id)) { sheet.getRange(i+1,2).setValue(url); if(label!==undefined) sheet.getRange(i+1,3).setValue(label); return; } }
-}
-
-function listQRs() {
-  const sheet = getOrCreate(SHEET_QRS,[]);
-  const data = sheet.getDataRange().getValues();
-  var res = [];
-  for (var i=1; i<data.length; i++) {
-    if (data[i][0]) res.push({id:String(data[i][0]),url:String(data[i][1]),label:String(data[i][2]||''),campaign:String(data[i][3]||''),createdAt:String(data[i][4]||''),active:data[i][5]!==false,scanCount:parseInt(data[i][6])||0});
-  }
-  return res;
-}
-
-function getStats(id) {
-  const sheet = getOrCreate(SHEET_SCANS,[]);
-  if (sheet.getLastRow()<2) return {total:0,rows:[]};
-  const data = sheet.getDataRange().getValues();
-  var rows = [];
-  for (var i=1; i<data.length; i++) {
-    if (String(data[i][1])===String(id)) rows.push({timestamp:String(data[i][0]),device:String(data[i][3]||''),os:String(data[i][4]||''),browser:String(data[i][5]||''),city:String(data[i][6]||''),region:String(data[i][7]||''),country:String(data[i][8]||'')});
-  }
-  return {total:rows.length, rows:rows.slice(-50).reverse()};
-}
-
-function getOrCreate(name,headers) {
-  var ss=SpreadsheetApp.openById(SHEET_ID), sheet=ss.getSheetByName(name);
-  if (!sheet && headers.length) { sheet=ss.insertSheet(name); sheet.appendRow(headers); sheet.getRange(1,1,1,headers.length).setFontWeight('bold').setBackground('#1a1d2e').setFontColor('#ffffff'); sheet.setFrozenRows(1); }
-  return sheet;
-}
-
-function jsonResp(obj) { return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
-</script>
-
-<script type="text/plain" id="worker-js-data">
-// =====================================================
-// QR Studio — Cloudflare Worker (v1.3 — JSON FIX)
-// © 2025 Vedang Soni · All rights reserved
-// =====================================================
-// FIX: Apps Script HTML response handling
-// Apps Script URL must be deployed correctly:
-//   Execute as: Me
-//   Who has access: Anyone
-// =====================================================
-
-const APPS_SCRIPT_URL = 'APNA_APPS_SCRIPT_URL_YAHAN'; // Line 14 — apna URL daalo
-
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
-};
-
-export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const method = request.method;
-    // Normalize path: support both /api/list and /qrstudio/api/list
-    // Extract the meaningful part after any optional base prefix
-    const rawPath = url.pathname;
-    // Check if path contains a known route segment
-    const knownRoutes = ['/r/', '/api/', '/health'];
-    let path = rawPath;
-    for (const route of knownRoutes) {
-      const idx = rawPath.indexOf(route);
-      if (idx > 0) { path = rawPath.slice(idx); break; }
-    }
-    if (path === '/' + rawPath.split('/')[1] || rawPath === '/') path = rawPath;
-
-    if (method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-
-    // Health check — also tests Apps Script connectivity
-    if (path === '/' || path === '/health') {
-      let scriptStatus = 'unknown';
-      try {
-        const r = await callScript('GET', 'action=ping', null);
-        scriptStatus = r ? 'ok' : 'error';
-      } catch(e) { scriptStatus = 'error: ' + e.message; }
-      return Response.json({
-        status: 'ok', service: 'QR Studio Worker v1.3',
-        author: '2025 Vedang Soni', scriptStatus
-      }, { headers: CORS });
-    }
-
-    // /r/:id — QR scan redirect
-    if (path.startsWith('/r/')) {
-      const id = decodeURIComponent(path.slice(3).split('?')[0]);
-      if (!id) return new Response(null, { status: 302, headers: { 'Location': '/' } });
-
-      const finalUrl = await getUrl(id);
-      if (!finalUrl) {
-        return new Response(
-          '<html><head><meta charset="utf-8"><title>Not Found</title></head>' +
-          '<body style="font-family:sans-serif;text-align:center;padding:60px;background:#0f0f0f;color:#888">' +
-          '<h2 style="color:#ccc">QR code not found</h2>' +
-          '<p>ID: ' + id + '</p>' +
-          '<p style="font-size:12px;margin-top:20px">2025 Vedang Soni - QR Studio</p>' +
-          '</body></html>',
-          { status: 404, headers: { 'Content-Type': 'text/html;charset=utf-8' } }
-        );
-      }
-
-      ctx.waitUntil(logScan(request, id));
-      return new Response(null, { status: 302, headers: { 'Location': finalUrl } });
-    }
-
-    // /api/create
-    if (path === '/api/create' && method === 'POST') {
-      try {
-        const body = await request.json();
-        const r = await callScript('POST', null, { action: 'create', ...body });
-        return Response.json(r || { success: false, error: 'No response from script' }, { headers: CORS });
-      } catch(e) {
-        return Response.json({ success: false, error: e.message }, { headers: CORS });
-      }
-    }
-
-    // /api/update
-    if (path === '/api/update' && method === 'POST') {
-      try {
-        const body = await request.json();
-        const r = await callScript('POST', null, { action: 'update', ...body });
-        return Response.json(r || { success: false, error: 'No response from script' }, { headers: CORS });
-      } catch(e) {
-        return Response.json({ success: false, error: e.message }, { headers: CORS });
-      }
-    }
-
-    // /api/shorten — create a short link, return the /r/:id URL
-    if (path === '/api/shorten' && method === 'POST') {
-      try {
-        const body = await request.json();
-        if (!body.url || !body.id) return Response.json({ success: false, error: 'url and id required' }, { headers: CORS });
-        const r = await callScript('POST', null, { action: 'create', id: body.id, url: body.url, label: body.label || 'Short Link', campaign: 'shortener' });
-        const baseUrl = new URL(request.url).origin;
-        const shortUrl = `${baseUrl}/r/${body.id}`;
-        return Response.json({ success: true, shortUrl, id: body.id }, { headers: CORS });
-      } catch(e) {
-        return Response.json({ success: false, error: e.message }, { headers: CORS });
-      }
-    }
-
-    // /api/list
-    if (path === '/api/list') {
-      try {
-        const r = await callScript('GET', 'action=list', null);
-        return Response.json(r || { success: false, qrs: [] }, { headers: CORS });
-      } catch(e) {
-        return Response.json({ success: false, qrs: [], error: e.message }, { headers: CORS });
-      }
-    }
-
-    // /api/stats/:id
-    if (path.startsWith('/api/stats/')) {
-      const id = decodeURIComponent(path.slice(11));
-      try {
-        const r = await callScript('POST', null, { action: 'getStats', id });
-        return Response.json(r || { success: false, stats: { total: 0, rows: [] } }, { headers: CORS });
-      } catch(e) {
-        return Response.json({ success: false, stats: { total: 0, rows: [] } }, { headers: CORS });
-      }
-    }
-
-    return new Response('Not found', { status: 404 });
-  }
-};
-
-// ═══════════════════════════════════════════
-// Core: call Apps Script — handles redirects
-// and HTML error responses gracefully
-// ═══════════════════════════════════════════
-async function callScript(method, queryString, body) {
-  const fetchUrl = queryString
-    ? APPS_SCRIPT_URL + '?' + queryString
-    : APPS_SCRIPT_URL;
-
-  const options = {
-    method,
-    redirect: 'follow',
-    headers: { 'User-Agent': 'Mozilla/5.0 QR-Studio-Worker/1.3' },
-  };
-
-  if (method === 'POST' && body) {
-    // Apps Script doPost reads e.postData.contents when Content-Type is text/plain
-    options.headers['Content-Type'] = 'text/plain;charset=utf-8';
-    options.body = JSON.stringify(body);
-  }
-
-  const resp = await fetch(fetchUrl, options);
-  const text = await resp.text();
-
-  // Detect HTML response (login page, error page, etc.)
-  if (text.trimStart().startsWith('<')) {
-    console.error('Apps Script returned HTML instead of JSON.');
-    console.error('Check deployment: Execute as "Me", Access "Anyone"');
-    console.error('First 200 chars:', text.substring(0, 200));
-    throw new Error('Apps Script returned HTML — redeploy with Execute as: Me, Access: Anyone');
-  }
-
-  try {
-    return JSON.parse(text);
-  } catch(e) {
-    console.error('JSON parse error. Response:', text.substring(0, 200));
-    throw new Error('Invalid JSON from Apps Script: ' + text.substring(0, 100));
-  }
-}
-
-// ═══════════════════════════════════════════
-// Get final URL for a QR ID
-// ═══════════════════════════════════════════
-async function getUrl(id) {
-  try {
-    const r = await callScript('GET', 'action=getUrl&id=' + encodeURIComponent(id), null);
-    return r && r.success && r.url ? r.url : null;
-  } catch(e) {
-    console.error('getUrl failed:', e.message);
-    return null;
-  }
-}
-
-// ═══════════════════════════════════════════
-// Log scan — called via ctx.waitUntil
-// ═══════════════════════════════════════════
-async function logScan(request, id) {
-  const ip      = request.headers.get('CF-Connecting-IP') || 'unknown';
-  const ua      = request.headers.get('User-Agent') || '';
-  const country = request.headers.get('CF-IPCountry') || '';
-  const city    = request.cf?.city   || '';
-  const region  = request.cf?.region || '';
-  try {
-    await callScript('POST', null, {
-      action: 'logScan', id, ip, ua,
-      device:  detectDevice(ua),
-      os:      detectOS(ua),
-      browser: detectBrowser(ua),
-      city, region, country
-    });
-  } catch(e) {
-    console.error('logScan failed:', e.message);
-  }
-}
-
-// ═══════════════════════════════════════════
-// UA Detection
-// ═══════════════════════════════════════════
-function detectDevice(ua) {
-  if (/tablet|ipad/i.test(ua))         return 'tablet';
-  if (/mobile|android|iphone/i.test(ua)) return 'mobile';
-  return 'desktop';
-}
-function detectOS(ua) {
-  if (/android/i.test(ua))          return 'Android';
-  if (/iphone|ipad/i.test(ua))      return 'iOS';
-  if (/windows nt 10/i.test(ua))    return 'Windows 10/11';
-  if (/windows/i.test(ua))          return 'Windows';
-  if (/mac os x/i.test(ua))         return 'macOS';
-  if (/linux/i.test(ua))            return 'Linux';
-  return 'Unknown';
-}
-function detectBrowser(ua) {
-  if (/samsungbrowser/i.test(ua))                      return 'Samsung Browser';
-  if (/edg\//i.test(ua))                               return 'Edge';
-  if (/chrome\/[0-9]/i.test(ua) && !/edg/.test(ua))   return 'Chrome';
-  if (/firefox/i.test(ua))                             return 'Firefox';
-  if (/safari/i.test(ua) && !/chrome/i.test(ua))      return 'Safari';
-  return 'Unknown';
-}
-</script>
-
+<script src="./config.js"></script>
+<script src="./assets/js/app.js"></script>
 </body>
 </html>
